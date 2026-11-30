@@ -2,6 +2,60 @@
 
 Хроника обновлений этой ветки: что принёс апстрим между версиями. Личные фичи — в [FEATURES.md](FEATURES.md), процедура слияния — в [UPDATING-GUIDE.md](UPDATING-GUIDE.md).
 
+## Аудит апстрима 0.2.2-rc.3 → 0.2.3-alpha.3 (проход от 2026-11-30, слияние ещё не выполнено)
+
+Подготовка к будущему merge-forward: история апстрима за пять релизов разобрана заранее, чтобы к выходу `v0.2.3-rc` оставалось лишь сверить дельту. Срезы: `rc.3→rc.4` (8 комм., 17.11), `rc.4→rc.5` (5, 18.11), `rc.5→alpha.1` (2343, 22.11), `alpha.1→alpha.2` (5, 22.11), `alpha.2→alpha.3` (1150, 28.11; вершина `841f76d3c5`). Вершина main на момент прохода `7f52e9bf52`, база `39163dd30f` (rc.3). Пересечения личными файлами форка (135 файлов вилки): rc.4 — 2, rc.5 — 5, alpha.1 — 34, alpha.2 — 6, alpha.3 — 23. Папки upgrade-guide апстрима отстают от релизов: содержательные гайды alpha.2 и alpha.3 лежат в папке `v0.2.3-alpha.2/` — при аудите группировать по диапазону коммитов, а не по папке. `SESSION_FORMAT_VERSION` на всей линии = 4, дефолтный JSONL-профиль форка совместим во всех срезах.
+
+### rc.4 (8 комм.)
+
+`feat(llm-deepseek)`: переключатель `safetyCheck` для content-safety review, запрос проверки всегда, отказ без запроса ревью (`15762ff`, `e68c033`). `fix(liveshare)` — tunnel worker в Electron Node mode хоста. Гайды: `forge-rate-limited-failure` (у `ForgeFailure['code']` добавился `'rate-limited'` — личный код его не перечисляет, безопасно); `web-search-deepseek-model-default` (база апстрима больше не пинит `web.searchProvider` — выбор по маршруту модели, в меню настроек появился «Automatic»; наш пин остаётся активным, см. alpha.1); `workspace-write-boundary-follows-root` (граница sandbox идёт за рабочей директорией сессии, а не за исходным проектом: worktree-сессия больше не пишет исходный проект, git-команды в worktree требуют linked-worktree grant).
+
+### rc.5 (5 комм.)
+
+По сути релиз-обёртка: `feat/web-search-deepseek-model-default` (см. rc.4) + тест-клок liveshare. Из 14 гайдов папки для форка заметны: `list-agents-capacity` (`list_agents` возвращает `{capacity, agents}` вместо массива — плагинов форка не касается), `office-single-skill` (office-docx/pptx/xlsx удалены, один skill `office` с inline-гайдами), `personalized-recommendations-bundle-retired` (optional-бандл удалён, rows в Web-композиции под переключателем настроек), `ptc-default-scoped-repl` (Node PTC по умолчанию scoped REPL), `session-query-inspect-session-removed` (`ctx.sessionQuery.inspectSession` удалён), `system-prompt-integrations` (потребители system-message аккумулируют секции). В `packages/bundle/base/cordis.patch.yml` апстрим переписал комментарий web-блока и убрал `searchProvider: deepseek-search-api` — это тот блок, куда вилка форка вписывает свои guard-ряды (см. alpha.1, высокий конфликт).
+
+### alpha.1 (2343 комм., breaking ×4)
+
+- **Node floor `^24.22.3 || >=26.13.1`** (гайд node-24-22-3, security undici): узел машины **26.13.0 не проходит** — не хватает одного патча; обновить Node на машине и в переносном рантайме linux-portable бандла, поднять `node-version` в CI/e2e.yml при сборке.
+- **Новая обязательная base-строка `deepseek-auth`** (+`cli-account`, +`upstream-skills`; удалена `tool-working-directory`) — DeepSeek-провайдеры берут ключ/аккаунт на каждый запрос. Проверка после мержа: `dsh --profile web --dump-config`.
+- **PTC: Python удалён целиком** (`refactor(ptc)!`) — TS-only. Личные конфиги со старыми рядами `tool-executor-*`/`applyPatch: false` мигрируются пост-мердж (см. alpha.2/3).
+- **SQLite-провайдер сессий как вторая опция** (`feat(session)!`): STRICT-таблицы, frames, JSONL импортируется при первом открытии без удаления оригиналов; **шиппенные профили остаются на JSONL**, downgrade отсутствует. На alpha.1 схема v1, на alpha.3 — v3 (см. ниже).
+- **Worktree**: `create_worktree` слит в `enter_worktree({name?,from?})` (`feat(worktree)!`) — прогрепать личные скиллы/кодексы.
+- **CUA без пресета получает `cua_run_code`** (`feat(cua)!`); Windows-ветка CUA (~200 комм. всего потока).
+- Forge: GitLab-MR, status-бейджи; волна IM-коннекторов (feishu/wecom/dingtalk/tencent-meeting).
+- **`d72d80bea7`** вернул общий лимит конкурентности субагентов; серия brand-сабпутей → `brandString` — прогрепать личные пакеты на `dsh-*/brand`.
+
+### alpha.2 (5 комм. релизной обёртки, но 488 файлов)
+
+Сам срез — node floor + вендор-миноры (cordis 4.2.0-alpha.1 и др.), гайды — только `node-24-22-3` и правки старых. Но по диапазону коммитов сюда попадают объёмные темы, разбирать которые надо вместе с alpha.3: `react-19-client-runtime`, `tool-registry-roots`, `sqlite-event-rows` (SCHEMA v1→3), `time-context-reminder`, `apply-patch-default-on`, `bundle-row-package-selection` (#9038), office→`document_*`, IM как experimental-бандл. Ломает личные ссылки на `@deepseek-ai/dsh-tool-executor-native` в тестах гардов, goal/subagent и `apps/cli/config/examples/ptc.yml` — пост-мердж миграция обязательна.
+
+### alpha.3 (1150 комм., breaking ×7)
+
+- **SQLite: строка на событие** + производные таблицы model calls/tool calls/compactions; SCHEMA 1→3 в одной транзакции (~4 с/100 МБ), `frameEvents` удалён, `recovery: replace|report`, лок БД → `SESSION_STORAGE_LOCKED` на всех платформах, `coldAfterDays: 30`. Дефолтный профиль форка не затронут.
+- **Реестры инструментов**: `tool-executor-native/ptc` → `tool-registry-native/ptc`, `setExecutor` → `setRoot`, `TOOL_EXECUTOR_UNAVAILABLE` → `TOOL_REGISTRY_UNAVAILABLE`, `register(tool,{when})` удалён.
+- **DOM-корни слотов рендерера** (`list-item-roots`, `factory-content-roots`, `hoc-slot-children-outlet`, scoped styles): корни с `display: contents` ломают `>`, `:first-child`, `:empty` в CSS/тестах клиентских плагинов.
+- **React 19** + три client-пакета как immediate dynamic plugins, subpath `/client` в импортах.
+- **time-context-reminder**: пакет жив, ряды в пресетах живы → **вырезка форка из standard/ptc/cordis остаётся нужной**; формат записи сменился (`user/message`, `source.kind:'time-context'`, `<system-reminder>`-рамка) — literal-матчинг текста переводить на `source.kind` + `source.sections[0].text` (касается личных e2e).
+- **app-boot #9038**: ряды, вставленные бандлом, грузятся из пакета бандла; на наши репозиторные patch-строки не влияет (проверка — dump-config); опасен только если вторая копия пакета кладётся в `$DSH_HOME/profiles/*/node_modules` — такой копии нет.
+- Environment handle API, office→`document_*`, desktop-channel-convergence (settings.json v1, stable-by-default), `workspace-changes.timeoutMs` 30 с → 3 с, `INVALID_TOOL_ARGUMENTS` (retryable) вместо MALFORMED_RESPONSE.
+
+### Точки аудита личных фич (сводный приоритет при merge-forward)
+
+1. **ui-workspace warm-reopen — архитектурное решение до мержа.** Апстрим сделал свой механизм: `recentViews`, Host-настройка `recentViewLimit` (default 10, SyncedConfig), `recent-views.ts`, переписанный `navigation.ts` (наша вилка `recentMain`/`recentSessionsRetained` вымывается). Рекомендуется retiring форкового warm reopen в пользу апстримного; альтернатива — порт retaining=3 как default `recentViewLimit`. Конструктор навигации задевают обе правки (`warmSessionLimit` против `atSeq/placeFork/recentViewLimit`) — шить вручную вместе со снапшот-тестом.
+2. **`packages/bundle/base/cordis.patch.yml` + package.json — высокая плотность конфликта.** Принять апстримов переписанный web-блок (без пина searchProvider) и новый config `repeat-tool-reminder` (`exclude`, `restartCountAfter` — частично дублирует наш `duplicate-call-block`, оставить наш как более строгий, сверить после мержа); вернуть guard-ряды, сохранив порядок `retry-budget` строго до `llm-retry` (waterfall); добавить апстримные `deepseek-auth`, `agent-preset-registry`, `cli-account`, `upstream-skills`; переименовать registry-ряды.
+3. **`model-selection.ts` — вилка становится лишней.** Апстрим реализовал наше намерение (SubagentError-коды `MODEL_ROUTE_NOT_ALLOWED` и т. д.) и перезаписал те же функции; финальная форма апстрима — 4 аргумента без `routeDiscoveryVisible`, с внутренним `ROUTE_DISCOVERY_HINT`. Взять апстрим целиком, при необходимости вложить наш текст «разрешённые маршруты» в сообщение; обновить тест и call-sites.
+4. **Presets standard/ptc/cordis ×3**: после мержа заново вырезать `time-context` (ряды живы в a3), принять апстримные `tool-document`, `tool-registry-ptc`, удаление `applyPatch`-блоков; в ptc не потерять двойную проверку `customSkillDirs`/plugin-manager.
+5. **SidebarRoot.tsx + sidebar-root.client.spec.tsx + снапшот**: апстрим переписал pointer-логику и добавил `animating`/`data-sidebar-animating`, subpath-импорты; brand-правка (`t('brand.localBuild')`) механически переносится, тест с `DSH_CLIENT_TITLE` сохраняется, снапшоты перегенерировать (не мержить руками). Локали `brand.localBuild` срез не трогает — вилка бренда цела.
+6. **goal**: `defaultMaxGoalRounds` апстрим не трогал (256) — наша 64 мерджится чисто; снапшоты goal апстрим регенерировал — перегенерить после мержа; `GOAL_STATE_CORRUPT`/`brandString` конвергированы.
+7. **tsconfig.base.json / tsconfig.host.json**: принять апстрим, реинсертировать 4 guard-пути и guard-references + `session-reading.e2e.ts` (апстрим завёл свои e2e на наши личные тесты — убрать дубли include).
+8. **docs/config-catalog.md/.zh.md**: принять апстрим и перегенерировать генератором — блоки гардов восстановятся из исходников. AGENTS.md — вилка в своей секции; manifest-бюджет 2140 + запас.
+9. **e2e/снапшоты**: `built-boot.expected.e2e.ts` и `schedule-after.e2e.ts` перегенерировать (overlay time-context переписать с нуля), `test:snapshot` прогнать целиком.
+10. **Пост-мердж миграция**: `tool-executor-*` → `tool-registry-*` и `applyPatch` в личных конфигах/тестах; `dsh-*/brand` → `brandString` в личных пакетах; `pnpm install`; retry-budget × новый INVALID_TOOL_ARGUMENTS — убедиться, что лимит 2 не удваивается; `typecheck`, `doc-sync`, `--dump-config`.
+
+### Порядок слияния (копия в UPDATING-GUIDE при старте)
+
+Полный диф `39163dd30f..v0.2.3-rc` одним merge-forward (не по кускам); оптовые принятия (pnpm-lock, docs-генерации, locales кроме brand); ручные точки 1–9 выше по списку; гейты: build 8/8, test:expected/snapshot перегенерацией, `--dump-config`, live-проверка web_search (наш пин local-bing не должен пострадать от переписки web-блока на Automatic).
+
 ## Форк-CI: Windows-установщик с личным брендом (2026-11-18, `d0386ad2` → `eb3ca86f`)
 
 Воркфлоу `.github/workflows/desktop-windows-fork.yml`: c 2026-11-18 сборка запускается только тегом `main-<version>` (доверенный коммит), раньше — любым пушем в `main`; на hosted `windows-2025` собирается неподписанный NSIS-установщик (`pnpm run package:desktop:win:x64:unsigned`), бренд `DSH_CLIENT_TITLE=Featured DSH` печётся наравне с локальной Linux-сборкой. VS Build Tools на `windows-2025` есть — `--check` проходит; апстримный `windows-package.yml` не пригоден (self-hosted лейбл `dsh-win-package-trial` и EV-подпись). Зелёный прогон: 44344750233, артефакт ~310 МБ.
