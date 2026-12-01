@@ -147,7 +147,8 @@ export function mapStopReason(message: AssistantMessage, contextWindow?: number)
  * @param prefixDigest - request-context digest recorded for durable replay.
  * @returns the harness chunks, ending with `usage` then `finish`; throws
  *   `LlmError` (`STREAM_CLOSED`) if the source ends without a terminal event, or
- *   `MALFORMED_RESPONSE` when completed tool arguments are invalid. Length-limited
+ *   `MALFORMED_RESPONSE` when a completed tool call has invalid arguments or an
+ *   empty id, neither of which a later result could be paired with. Length-limited
  *   output retains its terminal reason so the assembler can discard incomplete calls.
  */
 export async function* toStreamChunks(
@@ -205,6 +206,12 @@ export async function* toStreamChunks(
         break
       }
       case 'toolcall_end':
+        if (event.toolCall.id.length === 0) {
+          // A call without a provider id can never be paired with a result,
+          // so it fails the response like invalid arguments do.
+          argumentsError ??= `Tool call "${event.toolCall.name}": provider returned a tool call with an empty id`
+          break
+        }
         if (event.toolCall.argumentsError !== undefined) {
           argumentsError ??= `Tool call "${event.toolCall.name}": ${event.toolCall.argumentsError}`
           break

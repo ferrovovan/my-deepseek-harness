@@ -364,6 +364,28 @@ describe.each(causes)('openTurnClosers (cause %o)', (cause) => {
     // No pending calls → no synthetic tool/result, just step/end + turn/end.
     expect(closers.map(e => e.type)).toEqual(['step/end', 'turn/end'])
   })
+
+  it('skips an unanswered call recorded with an empty id: no result could pair with it', () => {
+    // A provider that returns a tool call without an id leaves the transcript
+    // with nothing addressable; a synthetic result carrying toolCallId '' would
+    // fail the durable format check that pairs a result with its tool source.
+    const events: SessionEvent[] = [
+      userTurnStart(1, 0),
+      { type: 'step/start', seq: 1, time: 1, data: { turn: 1, step: 1 } },
+      { type: 'assistant/message', seq: 2, time: 2, data: {
+        turn: 1, step: 1,
+        message: createMessage({
+          role: 'assistant',
+          content: [
+            { type: 'tool-call', id: brandString<ToolCallId>(''), name: '', arguments: '{}' },
+          ],
+          source: { kind: 'model', provider: 'mock', model: 'mock' },
+        }),
+      } },
+      { type: 'tool/call', seq: 3, time: 3, data: { turn: 1, step: 1, callId: brandString<ToolCallId>(''), name: '', arguments: '{}' } },
+    ]
+    expect(openTurnClosers(events, cause).map(e => e.type)).toEqual(['step/end', 'turn/end'])
+  })
 })
 
 describe('openTurnClosers model-visible wording', () => {

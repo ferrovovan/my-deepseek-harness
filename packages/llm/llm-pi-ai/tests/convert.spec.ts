@@ -826,6 +826,35 @@ describe('toStreamChunks', () => {
     expect(chunks[1]).toEqual({ type: 'tool-call-delta', index: 0, id: '', argumentsDelta: '{}' })
   })
 
+  it('fails a completed tool call with an empty id before its block can be emitted', async () => {
+    await expect(collect(toStreamChunks(feed(
+      { type: 'toolcall_start', contentIndex: 0, partial: assistant() },
+      { type: 'toolcall_delta', contentIndex: 0, delta: '{}', partial: assistant() },
+      {
+        type: 'toolcall_end',
+        contentIndex: 0,
+        toolCall: { type: 'toolCall', id: '', name: '', arguments: {} },
+        partial: assistant(),
+      },
+      { type: 'done', reason: 'toolUse', message: assistant({ stopReason: 'toolUse' }) },
+    )))).rejects.toThrow(/empty id/)
+  })
+
+  it('retains a length-limited empty-id tool call for the assembler to discard', async () => {
+    const chunks = await collect(toStreamChunks(feed(
+      { type: 'toolcall_start', contentIndex: 0, partial: assistant() },
+      {
+        type: 'toolcall_end',
+        contentIndex: 0,
+        toolCall: { type: 'toolCall', id: '', name: '', arguments: {} },
+        partial: assistant(),
+      },
+      { type: 'done', reason: 'length', message: assistant({ stopReason: 'length' }) },
+    )))
+    expect(chunks.some(chunk => chunk.type === 'block-end' && chunk.block.type === 'tool-call')).toBe(false)
+    expect(chunks.at(-1)).toMatchObject({ type: 'finish', reason: { kind: 'max-tokens' } })
+  })
+
   it('maps error events to error finish chunks (in-stream error style)', async () => {
     const error = assistant({ stopReason: 'error', errorMessage: 'boom', usage: usage(1, 0) })
     const chunks = await collect(toStreamChunks(feed(

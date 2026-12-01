@@ -123,7 +123,9 @@ export class ToolCallRecovery {
         break
       case 'assistant/message':
         for (const block of event.data.message.content) {
-          if (block.type === 'tool-call') {
+          // An empty tool-call id cannot pair a result, so the request is not
+          // tracked and no synthetic result is fabricated for it.
+          if (block.type === 'tool-call' && block.id.length > 0) {
             this.pendingCalls.set(block.id, { turn: event.data.turn, step: event.data.step })
           }
         }
