@@ -56,6 +56,33 @@
 
 Полный диф `39163dd30f..v0.2.3-rc` одним merge-forward (не по кускам); оптовые принятия (pnpm-lock, docs-генерации, locales кроме brand); ручные точки 1–9 выше по списку; гейты: build 8/8, test:expected/snapshot перегенерацией, `--dump-config`, live-проверка web_search (наш пин local-bing не должен пострадать от переписки web-блока на Automatic).
 
+## Аудит апстрима 0.2.3-alpha.3 → 0.3.0-alpha.1 (хвост, проход от 2026-12-11)
+
+Master форка обновлён до `741a7ae1a5` = апстрим **0.3.0-alpha.1** (тег 11.12, вершина master). Стабильных тегов 0.2.3/0.3.0 у апстрима нет — master есть альфа-линия. Хвост после первого аудита: **1481 коммит** (alpha.3→alpha.4 — 737, 05.12; alpha.4→0.3.0-alpha.1 — 744, 11.12), 6045 файлов. Весь диф main→master теперь 4384 коммита. Пересечение хвоста с вилкой — те же 30 файлов, новых личных зон не появилось; якоря предыдущего аудита проверены на вершине: `recentViews` жив (решение №1 в силе), `time-context` по-прежнему в трёх пресетах (вырезка нужна), `SESSION_FORMAT_VERSION = 4` (данные совместимы), Node floor прежний `^24.22.3 || >=26.13.1`. Гайды хвоста: 22 в папке `v0.2.3-alpha.4/` + 22 дописанных в папку `v0.2.3-alpha.3/` — все прочитаны; папки `v0.3.0/` нет (гайды отстают от релиза, группировать по диапазону).
+
+### Мажорные темы хвоста
+
+- **Сессии разрезаны на три пакета** — крупнейший рефакторинг хвоста: данные сессий в новый `@deepseek-ai/dsh-session-data` (`ctx.sessionData` создаёт/открывает/форкает; `ArraySessionData` связан с создавшим его сервисом, `98f53594c9`, `3a4ed55af7`); `@deepseek-ai/dsh-session` больше не плагин — композиции монтируют `@deepseek-ai/dsh-session-store` (гайд session-store-package); State Map переехал в session-data, `evaluateState` удалён (session-state-map). Проекции: публикация кадра на событие с watermark (session-projection-publication), упавший юнит не ломает чтения (`meta`/`error`).
+- **exec-host** (`refactor(exec-host)!` `c753c36ca1`): «tool execution environment» переименован в execution host во всём — пакеты, Cordis-сервисы, **персистированное поле `workspace-root/change`**, путь SSH-демона по умолчанию; SSH-хосты получают managed Node (exec-host-ssh-node-runtime), wire protocol 1.0 (environment-protocol-1), bootstrap-настройки ripgrep под `bootstrap` (`838adce48d`). Ключи настроек и patch-строки с `environment` переименовывать при мерже.
+- **agent-loop: декларативный config удалён** (`refactor(agent-loop)!` `e98d408df1`): `config.agents` больше не принимается, агенты создаются/возобновляются через `ctx.agents` (agent-creation-registry, declarative-agent-config).
+- **subagent: continuable providers** (`refactor(subagent)!` `c79555ed73`): провайдеры объявляют `continuable` на месте вместо `prepareContinuable()`, менеджер сам выбирает наследуемую историю ребёнка; `ToolExecutionInput.parent` — объект (tool-call-parent).
+- **working-directory разрезан**: рядовой `dsh-working-directory` больше не добавляет строку cwd в запросы модели — для этого новый `dsh-working-directory-context` (новая строка в base). Поведение рабочего каталога форка проверять с учётом разделения.
+- pi-ai 1.9.0: каталог теряет 22 model ID (в т. ч. три на каждом Qwen Token Plan standard маршруте) — проверить личные настройки маршрутов; форковый тест `convert.spec.ts` в пересечении.
+- Прочее заметное: session-panel activities API переименован/перетипизирован (`sessionPanelActivities`); сессия без записанного пресета теперь записывает его при первом ходе (unrecorded-session-preset — пересекается с нашей политикой вырезки time-context из пресетов: headless one-shot откажется принимать такую сессию); PTC bootstrap protocol 6; session-panel-indicator удалён; models Remote namespace; app-cast 15 fps; CUA Windows уступает пользовательский ввод.
+
+### Точки аудита хвоста (поверх первого аудита)
+
+- **Пресеты standard/ptc/cordis хвост не трогал** — район вырезки time-context стабилен с alpha.3, конфликтов добавилось только в base (`+working-directory-context` строка).
+- **base/cordis.patch.yml**: +`working-directory-context` ряд; guard-район (retry-budget/duplicate-call-block/bash-hygiene) хвостом не тронут; переименование environment→exec-host пройтись по всем рядам и deps.
+- **goal-тесты переписаны апстримом** (goal.spec.ts +103/−61, command-goal +13): наша вилка 64 в src не тронута (дефолт апстрима по-прежнему 256), но тесты-ожидания мержить вручную, снапшоты регенерировать.
+- **ui-workspace navigation.ts**: хвост добавил всего +14 строк, решение №1 (recentViews + Host-synced лимит 3) не устарело.
+- **tsconfig.host**: guard-references хвостом не тронуты (0 пересечений).
+- **llm-pi-ai**: апстрим правил `stream.ts`/`convert.spec.ts` — наш добавленный тест конверсии мержить вручную; каталог pi-ai 1.9 проверить на используемые маршруты.
+
+### Тактика (решение Мастера от 2026-12-11: только аудит, мерж позже)
+
+Мержить одним merge-forward `39163dd30f → dsh-v0.3.0-rc` (когда выйдет) или `→ dsh-v0.3.0-alpha.1` по явному решению, в отдельной worktree; порядок разрешения — список из первого аудита (10 точек), хвост добавляет: environment→exec-host в рядах/ключах, +working-directory-context, goal-тесты вручную, pi-ai маршруты. Ожидание «стабильного 0.3.0» удорожает дифф примерно на 1500 коммитов в неделю; апстрим стабильных тегов не выпускал с rc-линии.
+
 ## Форк-CI: Windows-установщик с личным брендом (2026-11-18, `d0386ad2` → `eb3ca86f`)
 
 Воркфлоу `.github/workflows/desktop-windows-fork.yml`: c 2026-11-18 сборка запускается только тегом `main-<version>` (доверенный коммит), раньше — любым пушем в `main`; на hosted `windows-2025` собирается неподписанный NSIS-установщик (`pnpm run package:desktop:win:x64:unsigned`), бренд `DSH_CLIENT_TITLE=Featured DSH` печётся наравне с локальной Linux-сборкой. VS Build Tools на `windows-2025` есть — `--check` проходит; апстримный `windows-package.yml` не пригоден (self-hosted лейбл `dsh-win-package-trial` и EV-подпись). Зелёный прогон: 44344750233, артефакт ~310 МБ.
