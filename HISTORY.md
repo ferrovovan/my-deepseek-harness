@@ -83,6 +83,18 @@ Master форка обновлён до `741a7ae1a5` = апстрим **0.3.0-al
 
 Мержить одним merge-forward `39163dd30f → dsh-v0.3.0-rc` (когда выйдет) или `→ dsh-v0.3.0-alpha.1` по явному решению, в отдельной worktree; порядок разрешения — список из первого аудита (10 точек), хвост добавляет: environment→exec-host в рядах/ключах, +working-directory-context, goal-тесты вручную, pi-ai маршруты. Ожидание «стабильного 0.3.0» удорожает дифф примерно на 1500 коммитов в неделю; апстрим стабильных тегов не выпускал с rc-линии.
 
+## Аудит апстрима 0.3.0-alpha.1 → 0.3.0-rc.2 (хвост rc, проход от 2026-12-14)
+
+Вышли `dsh-v0.3.0-rc.1` (12.12) и `rc.2` (14.12, вершина master `5cbf6b8d61`). Хвост rc мал: **89 коммитов** (feat 8 / fix 15), один breaking — `3b13fbfb3b refactor(experimental)!` удалён `dsh-client-ui-rewind` (сервис `ctx.rewind`, Remote `rewind`, отзыв отправленного сообщения); в вилке форка не используется. Гайды: 6 (rewind-removed, cua-bundle-retired, cua-native-cleanup, agent-testing-register, pi-ai-1-10-model-catalog, pi-image-dimensions) — все прочитаны.
+
+- **CUA: optional-бандл уходит в профильную настройку** (rc.1 cua-bundle-retired, rc.2 native cleanup, пакет переехал из experimental в `packages/computer-use/cua`). Личный `scripts/optional-bundles.spec.ts` ссылается на удалённый `@deepseek-ai/dsh-cua-bundle` (строка platforms) — принять апстримов переписанный spec (−27 строк), свою часть STANDALONE (`dsh-cua-mcp`) сохранить.
+- **pi-ai 1.10**: ещё −39 model ID, три модели без reasoning levels; изображения по умолчанию 2000 px. Сверить используемые маршруты при мерже.
+- Тест-гард: `AgentRegistry.register()` в тестах → `registerTestAgent` из `dsh-agent-loop-testkit` — задевает тесты личных пакетов, миграция пост-мердж.
+- Пересечение rc-хвоста с вилкой — 21 файл, содержательных конфликтов добавили только `optional-bundles.spec.ts` (cua) и генерируемые (config-catalog, doc-budgets manifest, pnpm-lock).
+- Engines прежнее (`^24.22.3 || >=26.13.1`). Полный диф main→rc.2 — 4473 коммита.
+
+**Мишень мержа: `dsh-v0.3.0-rc.2`.** Порядок разрешения — 10 точек первого аудита + пометки хвоста (exec-host, working-directory-context, goal-тесты, pi-ai, cua spec).
+
 ## Форк-CI: Windows-установщик с личным брендом (2026-11-18, `d0386ad2` → `eb3ca86f`)
 
 Воркфлоу `.github/workflows/desktop-windows-fork.yml`: c 2026-11-18 сборка запускается только тегом `main-<version>` (доверенный коммит), раньше — любым пушем в `main`; на hosted `windows-2025` собирается неподписанный NSIS-установщик (`pnpm run package:desktop:win:x64:unsigned`), бренд `DSH_CLIENT_TITLE=Featured DSH` печётся наравне с локальной Linux-сборкой. VS Build Tools на `windows-2025` есть — `--check` проходит; апстримный `windows-package.yml` не пригоден (self-hosted лейбл `dsh-win-package-trial` и EV-подпись). Зелёный прогон: 44344750233, артефакт ~310 МБ.
