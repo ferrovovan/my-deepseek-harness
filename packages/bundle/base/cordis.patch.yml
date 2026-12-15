@@ -100,6 +100,10 @@
     # before llm-retry (waterfall order = registration order).
     - id: retry-budget
       name: '@deepseek-ai/dsh-retry-budget'
+      # FORK MODIFICATION (personal fork): recorded-session snapshots replay
+      # deliberate repeats and long foreground runs, so this fork-only guard
+      # stands down whenever DSH_SNAPSHOT is set (same switch as zstd off).
+      disabled: !!js "!!process.env.DSH_SNAPSHOT"
       config:
         maxRetriesPerStep: 2
 
@@ -496,14 +500,26 @@
     # Exact duplicate calls within one turn are denied, not just reminded.
     - id: duplicate-call-block
       name: '@deepseek-ai/dsh-duplicate-call-block'
+      # FORK MODIFICATION (personal fork): recorded-session snapshots replay
+      # deliberate repeats and long foreground runs, so this fork-only guard
+      # stands down whenever DSH_SNAPSHOT is set (same switch as zstd off).
+      disabled: !!js "!!process.env.DSH_SNAPSHOT"
 
     # Foreground sleep-polling and full test-suite runs are denied in bash.
     - id: bash-hygiene
       name: '@deepseek-ai/dsh-bash-hygiene'
+      # FORK MODIFICATION (personal fork): recorded-session snapshots replay
+      # deliberate repeats and long foreground runs, so this fork-only guard
+      # stands down whenever DSH_SNAPSHOT is set (same switch as zstd off).
+      disabled: !!js "!!process.env.DSH_SNAPSHOT"
 
     # Hard per-turn step ceiling with an early wrap-up warning.
     - id: step-budget
       name: '@deepseek-ai/dsh-step-budget'
+      # FORK MODIFICATION (personal fork): recorded-session snapshots replay
+      # deliberate repeats and long foreground runs, so this fork-only guard
+      # stands down whenever DSH_SNAPSHOT is set (same switch as zstd off).
+      disabled: !!js "!!process.env.DSH_SNAPSHOT"
       config:
         warnAt: 40
         maxSteps: 60
