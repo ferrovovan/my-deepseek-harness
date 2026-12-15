@@ -17,6 +17,11 @@ on:
 permissions:
   contents: read
 
+# Гейт ci-workflow требует строку в топ-level env каждого workflow-файла:
+#unset-переменная раскрывается в пустую строку — выключатель просто не активен.
+env:
+  DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER: ${{ vars.DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER }}
+
 concurrency:
   group: desktop-windows-fork-${{ github.ref }}
   cancel-in-progress: true
