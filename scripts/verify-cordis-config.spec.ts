@@ -93,9 +93,11 @@ describe('workspace Bundle discovery and product dependency closures', () => {
   })
 
   it('reports preset rows that a later layer inserts or switches back on', () => {
-    // The SDK application inserts `time-context` on the host plane and switches `tool-plugin-manager` back on.
+    // The SDK application switches `tool-plugin-manager` back on.
+    // FORK MODIFICATION (personal fork): the fork cuts `time-context` from the
+    // shipped Web presets, so the SDK host row cannot collide with a preset row.
     const problems = presetPlaneProblems(['packages/bundle/base', 'packages/bundle/web-app', 'packages/bundle/sdk-app'])
-    expect(problems).toContain('packages/bundle/web-app/presets/standard.patch.yml#standard: row "time-context" is also active in the host composition; a row belongs to exactly one plane')
+    expect(problems.some(problem => problem.includes('row "time-context"'))).toBe(false)
     expect(problems).toContain('packages/bundle/web-app/presets/standard.patch.yml#standard: row "tool-plugin-manager" is also active in the host composition; a row belongs to exactly one plane')
     expect(problems.some(problem => problem.includes('row "tool-bash"'))).toBe(false)
   })
