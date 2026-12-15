@@ -1,12 +1,14 @@
 # Agent Note: Recent Session warmth in Workspace navigation
 
-Status: superseded — the merge onto 0.3.0-rc.2 took upstream `RecentSessionViews` (`recentViewLimit`, Host-synced); the fork keeps no warm code and pins the bound to 3 in the personal profile layer.
+Status: implemented
+
+> **Superseded by the 0.3.0-rc.2 merge-forward:** the fork took upstream `RecentSessionViews` with the Host-synced `recentViewLimit`; the fork keeps no warm code and pins the bound to 3 in the personal profile layer.
 
 English | [中文](2026-11-02-recent-session-warmth.zh.md)
 
 ## Problem
 
-Releasing the last `SessionReference` tears down the Client `Session`: its event window and `follow` stream die, and the next `open` refetches a complete opening snapshot. `session.follow` has no resume cursor (decided in [Session history and event transport](2026-08-18-session-history-and-event-transport.md)), so every chat switch over a high-latency link — for example a Web client behind `ssh -L` port forwarding — repeats a multi-hundred-message fetch before the transcript appears.
+Releasing the last `SessionReference` tears down the Client `Session`: its event window and `follow` stream die, and the next `open` refetches a complete opening snapshot. `session.follow` has no resume cursor (decided in [Session history and event transport](../../archived/architecture/2026-08-18-session-history-and-event-transport.md)), so every chat switch over a high-latency link — for example a Web client behind `ssh -L` port forwarding — repeats a multi-hundred-message fetch before the transcript appears.
 
 ## Decision
 

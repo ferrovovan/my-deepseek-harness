@@ -341,7 +341,11 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
+| `@deepseek-ai/dsh-bash-hygiene` | yes | Bash hygiene guard plugin: denies foreground sleep-polling and full test-suite runs before they waste the turn |
+| `@deepseek-ai/dsh-duplicate-call-block` | yes | Duplicate call block guard plugin: denies a repeat call of the same tool with identical arguments within one turn |
 | `@deepseek-ai/dsh-repeat-tool-reminder` | yes | Repeat-tool-call guard plugin: advisory reminders when an agent loops on identical tool calls |
+| `@deepseek-ai/dsh-retry-budget` | yes | Retry budget guard plugin: caps per-step model-request retries and optionally switches the agent to a fallback route on exhaustion |
+| `@deepseek-ai/dsh-step-budget` | yes | Step budget guard plugin: injects a wrap-up warning near the step limit and rejects steps past the hard cap |
 | `@deepseek-ai/dsh-tool-call-timeout-policy` | no | Tool-call timeout policy: a tools/execute wrapper that arms a per-tool deadline on exec.signal and returns TOOL_TIMEOUT when it wins |
 
 ## host

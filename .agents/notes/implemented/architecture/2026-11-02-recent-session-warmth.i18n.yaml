@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-02-recent-session-warmth.md
 /agent-note-recent-session-warmth-in-workspace-navigation:
-  en: 7e32af566782956b
-  zh: c334cd0b84a1d493
+  en: 80122cc1c2a2eeea
+  zh: 05c0c87055662eda
 /agent-note-recent-session-warmth-in-workspace-navigation/problem:
-  en: 317bdf28642b6f53
-  zh: 893b2d717e9dcba9
+  en: 6d438202133965af
+  zh: fdd9ee5212597b73
 /agent-note-recent-session-warmth-in-workspace-navigation/decision:
   en: 1b580c9c224934ff
   zh: adec17a7ae7c695a

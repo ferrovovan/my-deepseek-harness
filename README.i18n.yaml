@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /deepseek-harness-personal-fork:
-  en: ce9965d52621de98
-  zh: d00513ba760fbb06
+  en: ebaad9e2a12f514c
+  zh: 7ef79c44e1a50a7c
 /deepseek-harness-personal-fork/what-this-fork-changes:
-  en: 254e9691ea0f72c8
-  zh: a01a6332456ebcff
+  en: 6ce669388053657a
+  zh: 44b5061a2728ad0f
 /deepseek-harness-personal-fork/run-this-fork-from-source:
   en: 9fcb118044728055
   zh: 97ee8001ee0d0a56
