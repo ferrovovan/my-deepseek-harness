@@ -8,7 +8,7 @@ Status: implemented
 
 ## 问题
 
-释放最后一个 `SessionReference` 会销毁 Client 侧 `Session`：事件窗口和 `follow` 流随之消亡，下一次 `open` 必须重新拉取完整的开场快照。`session.follow` 没有续传游标（见 [Session 历史与事件传输决策](../../archived/architecture/2026-08-18-session-history-and-event-transport.zh.md)），所以在高延迟链路上——例如经 `ssh -L` 端口转发访问的 Web 客户端——每次切换会话都要先重复一次数百消息的拉取，然后才能看到记录。
+释放最后一个 `SessionReference` 会销毁 Client 侧 `Session`：事件窗口和 `follow` 流随之消亡，下一次 `open` 必须重新拉取完整的开场快照。`session.follow` 没有续传游标（见 [Session 历史与事件传输决策](../../archived/architecture/2026-08-18-session-history-and-event-transport.md)），所以在高延迟链路上——例如经 `ssh -L` 端口转发访问的 Web 客户端——每次切换会话都要先重复一次数百消息的拉取，然后才能看到记录。
 
 ## 决策
 

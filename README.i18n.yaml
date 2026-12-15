@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /deepseek-harness-personal-fork:
-  en: ebaad9e2a12f514c
-  zh: 7ef79c44e1a50a7c
+  en: fc3ac19b9a3f76a2
+  zh: d00513ba760fbb06
 /deepseek-harness-personal-fork/what-this-fork-changes:
   en: 6ce669388053657a
   zh: 44b5061a2728ad0f

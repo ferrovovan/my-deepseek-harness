@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-12-08-step-budget-source-variant.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-12-08-step-budget-source-variant.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-12-08-step-budget-source-variant:
+  en: cfd8c53dbc247157
+  zh: ea4fbf9514479d7f
+/2026-12-08-step-budget-source-variant/summary:
+  en: 05516fad92b0d06d
+  zh: 66a93394d3c17ad4
+/2026-12-08-step-budget-source-variant/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-12-08-step-budget-source-variant/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-12-08-step-budget-source-variant/compatibility:
+  en: f811f5bddb72c806
+  zh: 38a8f51e07f1c159
+/2026-12-08-step-budget-source-variant/verification:
+  en: c7f3c9ea3434c8be
+  zh: 003409ec40962ef1
+/2026-12-08-step-budget-source-variant/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

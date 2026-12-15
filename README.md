@@ -1,6 +1,8 @@
 # DeepSeek Harness — personal fork
 
-English | [Русский](README.ru.md) | [中文](README.zh.md)
+English | [中文](README.zh.md)
+
+Read this page in [Русский](README.ru.md).
 
 A personal fork of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (`dsh`), the open-source agent harness developed by [DeepSeek AI](https://deepseek.com). The upstream project owns the product; this fork runs it daily on one machine and carries a small set of personal quality-of-life features.
 
