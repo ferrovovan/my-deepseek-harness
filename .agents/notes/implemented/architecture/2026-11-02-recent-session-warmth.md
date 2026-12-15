@@ -1,6 +1,6 @@
 # Agent Note: Recent Session warmth in Workspace navigation
 
-Status: implemented
+Status: superseded — the merge onto 0.3.0-rc.2 took upstream `RecentSessionViews` (`recentViewLimit`, Host-synced); the fork keeps no warm code and pins the bound to 3 in the personal profile layer.
 
 English | [中文](2026-11-02-recent-session-warmth.zh.md)
 

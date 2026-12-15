@@ -10,7 +10,7 @@ Harness architecture is unchanged: everything is a plugin, built on [Cordis](htt
 
 Personal features are listed in [FEATURES.md](FEATURES.md), and every update merges upstream around them instead of over them:
 
-- Warm cache of recently closed chats: switching back to a recent chat renders from Client memory instead of refetching the transcript. Bound by `recentSessionsRetained` in the `ui-workspace` plugin config.
+- Warm cache of recently closed chats: switching back to a recent chat renders from Client memory instead of refetching the transcript. Owned by upstream `RecentSessionViews`; the fork pins its bound `recentViewLimit` to 3 in the personal profile layer (`~/.dsh/profiles/web/cordis.patch.yml`).
 - `./start.sh`: systemd user-service helper that keeps `dsh web` serving after the terminal closes (`start` / `stop` / `restart` / `status` / `logs` / `run`, port via `DSH_WEB_PORT`).
 
 The fork branch is `main`; upstream tracks `master`. Updating this fork is a deliberate merge-forward with a full audit, owned by [UPDATING-GUIDE.md](UPDATING-GUIDE.md).

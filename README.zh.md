@@ -12,7 +12,7 @@
 
 个人功能列于 [FEATURES.md](FEATURES.md)；每次更新都以这些功能为基准合并上游，而不是让上游覆盖它们：
 
-- 最近关闭会话的热缓存：切回最近会话时直接从 Client 内存渲染，不再重新拉取历史。上限由 `ui-workspace` 插件配置中的 `recentSessionsRetained` 控制。
+- 最近关闭会话的热缓存：切回最近会话时直接从 Client 内存渲染，不再重新拉取历史。机制由上游 `RecentSessionViews` 承担；本 fork 在个人配置层（`~/.dsh/profiles/web/cordis.patch.yml`）将其上限 `recentViewLimit` 固定为 3。
 - `./start.sh`：systemd 用户服务助手，让 `dsh web` 在终端关闭后持续服务（`start` / `stop` / `restart` / `status` / `logs` / `run`，端口经 `DSH_WEB_PORT` 设置）。
 
 本分支的分支名为 `main`；上游对应 `master`。更新本分支是一次带完整审计的刻意 merge-forward，规程见 [UPDATING-GUIDE.md](UPDATING-GUIDE.md)。
