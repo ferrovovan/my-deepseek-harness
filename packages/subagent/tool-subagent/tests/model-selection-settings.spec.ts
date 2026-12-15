@@ -241,15 +241,7 @@ describe('SubagentModelSelectionConfig', () => {
     })
 
     expect(result.isError).toBe(true)
-<<<<<<< HEAD
-    expect(text(result)).toContain('is not allowed for this Session')
-    // FORK MODIFICATION (personal fork): the denial names the valid choices so
-    // the model can correct in one step.
-    expect(text(result)).toContain('allowed child route: "alpha/fast-model"')
-    expect(text(result)).toContain('or omit provider and model to inherit the parent route')
-=======
     expect(text(result)).toContain('is not allowed by the current subagent model selection setting')
->>>>>>> dsh-v0.3.0-rc.2
     expect(result.error?.info).toEqual({ name: 'SubagentError', code: 'MODEL_ROUTE_NOT_ALLOWED' })
     await ctx.fiber.dispose()
   })

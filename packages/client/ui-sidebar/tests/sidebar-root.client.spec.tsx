@@ -301,7 +301,7 @@ describe('SidebarRoot shell', () => {
     vi.stubEnv('DSH_CLIENT_TITLE', 'My Harness')
     vi.stubEnv('DSH_CLIENT_VERSION', '1.2.3')
     render(<SidebarRoot
-      drawer={false}
+      drawer={false} animating={false}
       collapsed={false} width={300}
       useSessions={neverHook} useSessionStatus={useSessionStatus} useSessionRetainInfo={neverHook}
       usePanelInfo={usePanelInfo} selectPanel={() => {}} usePanels={selector => selector([])} useEntryPins={selector => selector([])}
