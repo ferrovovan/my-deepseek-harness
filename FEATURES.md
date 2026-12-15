@@ -4,7 +4,7 @@
 
 ## Тёплый кеш закрытых чатов
 
-`packages/client/ui-workspace` — LRU закрытых `SessionReference` (источник retain `recentMain`, лимит `Config.recentSessionsRetained`, по умолчанию 3). Переключение между чатами не рвёт follow-стрим и не тянет историю заново.
+Механизм апстрима (после merge-forward на 0.3.0-rc.2 своей вилки нет): `packages/client/ui-workspace` — `RecentSessionViews` хранит порядок ухода закрытых чатов и держит их открытыми в памяти клиента; переключение между чатами не рвёт follow-стрим и не тянет историю заново. Лимит — Host-настройка `recentViewLimit` (SyncedConfig, апстримный дефолт 10), у нас выставлен **3** в личном слое профиля `~/.dsh/profiles/web/cordis.patch.yml` (ряд `ui-workspace`, вне git). Сессии, требующие внимания (работают / ждут ответа / unread), апстрим держит сверх лимита.
 
 ## start.sh
 
