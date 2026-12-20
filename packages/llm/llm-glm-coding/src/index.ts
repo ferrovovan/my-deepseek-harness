@@ -14,9 +14,8 @@
  * fails the request loud (`MISSING_CREDENTIAL` from the seam) instead of
  * falling back to a pay-as-you-go key, which would bill the wrong thing.
  *
- * The route contributes no per-token dollars to the token meter: the plan is
- * billed by the subscription, and accounting reports it as a subscription
- * provider (see the `llm` seam `subscription` provider info).
+ * The plan is billed by the subscription rather than per token, and the token
+ * meter reports token counts only, so the route carries no dollar accounting.
  *
  * ```yaml
  * - id: llm-glm-coding

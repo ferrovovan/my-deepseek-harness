@@ -9,9 +9,8 @@
  * key fallback: a signed-out request fails with the provider's own sign-in
  * requirement rather than silently billing an API-key balance.
  *
- * The route contributes no per-token dollars to the token meter: the plan is
- * billed by the subscription, and accounting reports it as a subscription
- * provider (see the `llm` seam `subscription` provider info).
+ * The plan is billed by the subscription rather than per token, and the token
+ * meter reports token counts only, so the route carries no dollar accounting.
  *
  * ```yaml
  * - id: llm-openai-codex-account
