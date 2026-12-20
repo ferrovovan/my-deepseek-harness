@@ -29,6 +29,9 @@
 /configure-models/advanced-configuration/deepseek-account-models:
   en: fc09d02a89b211a7
   zh: e0f23a8912a24178
+/configure-models/advanced-configuration/subscription-provider-routes:
+  en: a9e6e069151e28db
+  zh: 7a7a15ae2122b84d
 /configure-models/advanced-configuration/reasoning-effort:
   en: 7b63c223a900e9b2
   zh: d947e058f1c16876

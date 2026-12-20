@@ -131,6 +131,22 @@ A signed-in DeepSeek account lists its models from the account service, so the M
 
 A model that needs a newer DeepSeek Harness fails with `CLIENT_UPGRADE_REQUIRED`, which names the version to install. The [account provider reference](../../../packages/llm/llm-deepseek-account/README.md) owns the listing, fallback, and gating rules.
 
+### Subscription provider routes
+
+Three shipped provider rows serve subscription plans rather than API-key balances: [`llm-glm-coding`](../../../packages/llm/llm-glm-coding/README.md) takes the `zai` route for a GLM/Z.AI Coding Plan key, [`llm-anthropic-account`](../../../packages/llm/llm-anthropic-account/README.md) takes `anthropic` for a Claude Pro/Max sign-in, and [`llm-openai-codex-account`](../../../packages/llm/llm-openai-codex-account/README.md) takes `openai-codex` for a ChatGPT Plus/Pro sign-in. Each row pins its provider's own endpoint — the address is not configurable — and serves the models of the installed catalog; an empty `models` field serves all of them. Add the rows to `$DSH_HOME/profiles/<profile>/cordis.patch.yml`:
+
+```yaml
+- insert:
+    - id: llm-glm-coding
+      name: '@deepseek-ai/dsh-llm-glm-coding'
+    - id: llm-anthropic-account
+      name: '@deepseek-ai/dsh-llm-anthropic-account'
+    - id: llm-openai-codex-account
+      name: '@deepseek-ai/dsh-llm-openai-codex-account'
+```
+
+The Coding Plan row authenticates from the plan key in `ZAI_CODING_PLAN_API_KEY` or a key stored for the `zai` provider on the Models page. The two account rows add no key field: they authenticate with the stored sign-in the harness authorization seam writes, the same record a sign-out deletes, and an unsigned request fails with the provider's own sign-in requirement. The [pi-ai adapter reference](../../../packages/llm/llm-pi-ai/README.md) owns sign-in, storage, and refresh. A row placed after a key-based route of the same provider takes it, and the key route serves again when the row is removed.
+
 ### Reasoning effort
 
 The model picker offers an **Effort** menu for a model that declares reasoning levels. A built-in provider's models inherit their levels from the installed catalog, and DeepSeek's models keep the adapter's levels. A model you enter by hand declares none until you add them, so until then the Effort entry does not appear in the menu and the endpoint's own default decides whether the model thinks.

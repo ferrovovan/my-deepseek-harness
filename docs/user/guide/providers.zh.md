@@ -131,6 +131,22 @@ DeepSeek 将省略的 `inputModalities` 视为纯文本，并拒绝空列表。�
 
 需要更新版 DeepSeek Harness 的模型会以 `CLIENT_UPGRADE_REQUIRED` 失败，并写明需要安装的版本。列表、兜底和门控规则见[账号提供方参考](../../../packages/llm/llm-deepseek-account/README.zh.md)。
 
+### 订阅制提供商路由
+
+三个内置的提供商行服务于订阅计划而非 API 密钥余额：[`llm-glm-coding`](../../../packages/llm/llm-glm-coding/README.zh.md) 以 GLM/Z.AI Coding Plan 密钥接管 `zai` 路由，[`llm-anthropic-account`](../../../packages/llm/llm-anthropic-account/README.zh.md) 以 Claude Pro/Max 登录接管 `anthropic` 路由，[`llm-openai-codex-account`](../../../packages/llm/llm-openai-codex-account/README.zh.md) 以 ChatGPT Plus/Pro 登录接管 `openai-codex` 路由。每一行都固定其提供商自身的端点——地址不可配置——并提供已安装目录中的模型；`models` 为空即全部提供。将这些行加入 `$DSH_HOME/profiles/<profile>/cordis.patch.yml`：
+
+```yaml
+- insert:
+    - id: llm-glm-coding
+      name: '@deepseek-ai/dsh-llm-glm-coding'
+    - id: llm-anthropic-account
+      name: '@deepseek-ai/dsh-llm-anthropic-account'
+    - id: llm-openai-codex-account
+      name: '@deepseek-ai/dsh-llm-openai-codex-account'
+```
+
+Coding Plan 行从 `ZAI_CODING_PLAN_API_KEY` 中的计划密钥或模型页为 `zai` 提供商存储的密钥取得认证。两个账号行不添加密钥字段：它们用 harness 授权流程写入并已存储的登录认证，也就是登出时删除的同一记录；未登录的请求以提供商自身的登录要求失败。登录、存储与刷新见 [pi-ai 适配器参考](../../../packages/llm/llm-pi-ai/README.zh.md)。位于同一提供商基于密钥的路由之后的行会接管该路由，移除该行后密钥路由重新提供服务。
+
 ### 推理等级
 
 对于声明了推理等级的模型，模型选择器会提供**推理等级**菜单。内置提供商的模型从已安装目录继承其等级，DeepSeek 的模型沿用适配器提供的等级。手动录入的模型在添加等级之前不声明任何等级，因此模型菜单里不会出现推理等级项，由端点自身的默认值决定模型是否思考。
