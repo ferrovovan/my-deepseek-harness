@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/openai-codex-account/README.md
+/:
+  en: 9ec7345a33444fa6
+  zh: eb0844aa8d17d752
+/deepseek-ai-dsh-llm-openai-codex-account:
+  en: 0a4bcbc9980e9d40
+  zh: a48c6f1a967749ae
+/deepseek-ai-dsh-llm-openai-codex-account/summary:
+  en: 62c226705362f821
+  zh: 8262907953a74c01
+/deepseek-ai-dsh-llm-openai-codex-account/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: dbf34bb5d795675e
+/deepseek-ai-dsh-llm-openai-codex-account/use-this-package:
+  en: f777cf83e5473c99
+  zh: ef31ab5b7591c9e0
+/deepseek-ai-dsh-llm-openai-codex-account/understand-the-implementation:
+  en: 084c34e34ca70346
+  zh: e6bc7d12d9616c89
+/deepseek-ai-dsh-llm-openai-codex-account/further-exploration:
+  en: 129a1678b3ef450b
+  zh: 3014bd7a145f51c5
+/deepseek-ai-dsh-llm-openai-codex-account/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-llm-openai-codex-account/model-experience/subscription-model-requests:
+  en: adb32633c3e3582f
+  zh: b7341ff60097cc74
+/deepseek-ai-dsh-llm-openai-codex-account/model-experience/subscription-model-requests/what-the-model-sees:
+  en: 668c1a91b882299a
+  zh: 926b55c274d34abc
+/deepseek-ai-dsh-llm-openai-codex-account/model-experience/subscription-model-requests/token-effect:
+  en: ee0b0f5b37e7a64b
+  zh: d619c41247c14955
+/deepseek-ai-dsh-llm-openai-codex-account/model-experience/subscription-model-requests/kv-cache-effect:
+  en: 609d20eba68e7836
+  zh: cb1a7bca23afc0e3
+/deepseek-ai-dsh-llm-openai-codex-account/known-limitations-and-deferred-work:
+  en: 7e21422fc27ed3f9
+  zh: 38e0347e432dd80e
+/deepseek-ai-dsh-llm-openai-codex-account/known-limitations-and-deferred-work/dev-note:
+  en: 8beb12c97eb2d973
+  zh: 09d3403a81c31563

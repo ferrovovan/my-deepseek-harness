@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/anthropic-account/README.md
+/:
+  en: b43583f694073de3
+  zh: a152d6cbe59eb586
+/deepseek-ai-dsh-llm-anthropic-account:
+  en: 08e88de1e97dd1e5
+  zh: 43d7571fd69242e8
+/deepseek-ai-dsh-llm-anthropic-account/summary:
+  en: ead2f092f2a51847
+  zh: f9219e02706007d4
+/deepseek-ai-dsh-llm-anthropic-account/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: dbf34bb5d795675e
+/deepseek-ai-dsh-llm-anthropic-account/use-this-package:
+  en: 1b682fe1675568e4
+  zh: d34d6dbb842d71cf
+/deepseek-ai-dsh-llm-anthropic-account/understand-the-implementation:
+  en: 32e834092c029309
+  zh: 89fc3d72216d2b0d
+/deepseek-ai-dsh-llm-anthropic-account/further-exploration:
+  en: 129a1678b3ef450b
+  zh: 3014bd7a145f51c5
+/deepseek-ai-dsh-llm-anthropic-account/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-llm-anthropic-account/model-experience/subscription-model-requests:
+  en: adb32633c3e3582f
+  zh: b7341ff60097cc74
+/deepseek-ai-dsh-llm-anthropic-account/model-experience/subscription-model-requests/what-the-model-sees:
+  en: c06546f580fa89bd
+  zh: 3952a314ee4888ed
+/deepseek-ai-dsh-llm-anthropic-account/model-experience/subscription-model-requests/token-effect:
+  en: ee0b0f5b37e7a64b
+  zh: d619c41247c14955
+/deepseek-ai-dsh-llm-anthropic-account/model-experience/subscription-model-requests/kv-cache-effect:
+  en: 609d20eba68e7836
+  zh: cb1a7bca23afc0e3
+/deepseek-ai-dsh-llm-anthropic-account/known-limitations-and-deferred-work:
+  en: dfad89d0f47c0e94
+  zh: e7a161d636cfcacb
+/deepseek-ai-dsh-llm-anthropic-account/known-limitations-and-deferred-work/dev-note:
+  en: 8beb12c97eb2d973
+  zh: 09d3403a81c31563
