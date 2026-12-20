@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-glm-coding/README.md
+/:
+  en: ef6008043ca078b9
+  zh: 7b20e209b8b6f718
+/deepseek-ai-dsh-llm-glm-coding:
+  en: c6b6c1d762c5acea
+  zh: a8f92d621a1395e9
+/deepseek-ai-dsh-llm-glm-coding/summary:
+  en: 6b1f1b041270b3b9
+  zh: 5f048512a8edfe04
+/deepseek-ai-dsh-llm-glm-coding/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: dbf34bb5d795675e
+/deepseek-ai-dsh-llm-glm-coding/use-this-package:
+  en: 01af399169efd2bc
+  zh: 591122ac96faf49b
+/deepseek-ai-dsh-llm-glm-coding/understand-the-implementation:
+  en: ad883b7e48700891
+  zh: 73d21954fb9abdf9
+/deepseek-ai-dsh-llm-glm-coding/further-exploration:
+  en: 129a1678b3ef450b
+  zh: 3014bd7a145f51c5
+/deepseek-ai-dsh-llm-glm-coding/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-llm-glm-coding/model-experience/coding-plan-model-requests:
+  en: 572ea0a85d40794c
+  zh: 710bebcac794c471
+/deepseek-ai-dsh-llm-glm-coding/model-experience/coding-plan-model-requests/what-the-model-sees:
+  en: 4761cac6b1052d61
+  zh: ba40ea8e04bf0673
+/deepseek-ai-dsh-llm-glm-coding/model-experience/coding-plan-model-requests/token-effect:
+  en: ee0b0f5b37e7a64b
+  zh: d619c41247c14955
+/deepseek-ai-dsh-llm-glm-coding/model-experience/coding-plan-model-requests/kv-cache-effect:
+  en: 609d20eba68e7836
+  zh: cb1a7bca23afc0e3
+/deepseek-ai-dsh-llm-glm-coding/known-limitations-and-deferred-work:
+  en: ff71f16f853549d9
+  zh: 4854f70e93fdc326
+/deepseek-ai-dsh-llm-glm-coding/known-limitations-and-deferred-work/dev-note:
+  en: 55702fa4d2daf299
+  zh: 07d5724b1cdc71b8
