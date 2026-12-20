@@ -24,7 +24,7 @@ Registers the ChatGPT Codex route as the ChatGPT Plus/Pro subscription: the pi-a
 ## Use this package
 
 ```yaml
-- id: openai-codex-account
+- id: llm-openai-codex-account
   name: '@deepseek-ai/dsh-llm-openai-codex-account'
 ```
 

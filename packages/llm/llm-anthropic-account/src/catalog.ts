@@ -29,7 +29,7 @@ export function subscriptionModels(selection: readonly string[]): PiAiModelProfi
   const installed = new Set(installedModelIds())
   for (const id of selection) {
     if (!installed.has(id)) {
-      throw new Error(`anthropic-account: model "${id}" is not in the installed anthropic catalog; served models: ${[...installed].join(', ')}`)
+      throw new Error(`llm-anthropic-account: model "${id}" is not in the installed anthropic catalog; served models: ${[...installed].join(', ')}`)
     }
   }
   const ids = selection.length === 0 ? [...installed] : selection

@@ -24,7 +24,7 @@ Registers the Anthropic route as the Claude subscription: the pi-ai adapter row 
 ## Use this package
 
 ```yaml
-- id: anthropic-account
+- id: llm-anthropic-account
   name: '@deepseek-ai/dsh-llm-anthropic-account'
 ```
 

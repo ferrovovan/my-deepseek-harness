@@ -24,7 +24,7 @@ kind: "package-reference"
 ## 使用此包
 
 ```yaml
-- id: openai-codex-account
+- id: llm-openai-codex-account
   name: '@deepseek-ai/dsh-llm-openai-codex-account'
 ```
 

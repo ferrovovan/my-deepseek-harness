@@ -24,7 +24,7 @@ kind: "package-reference"
 ## 使用此包
 
 ```yaml
-- id: anthropic-account
+- id: llm-anthropic-account
   name: '@deepseek-ai/dsh-llm-anthropic-account'
 ```
 

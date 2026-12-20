@@ -1,5 +1,5 @@
 /**
- * Anthropic Claude subscription (Claude Pro/Max OAuth) provider route.
+ * OpenAI ChatGPT subscription (Codex over a ChatGPT plan) provider route.
  *
  * One plugin row registers the route with the pi-ai adapter through
  * `ctx.piAiProviders`, pinned to the account endpoint fixed in
@@ -14,36 +14,36 @@
  * provider (see the `llm` seam `subscription` provider info).
  *
  * ```yaml
- * - id: anthropic-account
- *   name: '@deepseek-ai/dsh-llm-anthropic-account'
+ * - id: llm-openai-codex-account
+ *   name: '@deepseek-ai/dsh-llm-openai-codex-account'
  * ```
  *
- * @module @deepseek-ai/dsh-llm-anthropic-account
+ * @module @deepseek-ai/dsh-llm-openai-codex-account
  */
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type {} from '@deepseek-ai/dsh-settings'
 import type { Context } from '@deepseek-ai/cordis'
 import { subscriptionModels } from './catalog.ts'
 import { plainOptions } from './config.ts'
-import type { AnthropicAccountConfig } from './config.ts'
+import type { CodexAccountConfig } from './config.ts'
 import type { PiAiProviderProfile } from '@deepseek-ai/dsh-llm-pi-ai'
 
 export { Config } from './config.ts'
-export type { AnthropicAccountConfig, AnthropicAccountOptions } from './config.ts'
+export type { CodexAccountConfig, CodexAccountOptions } from './config.ts'
 export { BASE_URL } from './config.ts'
 
 /** Route key this plugin declares. */
-export const PROVIDER = 'anthropic'
+export const PROVIDER = 'openai-codex'
 
-export const name = 'anthropic-account'
+export const name = 'llm-openai-codex-account'
 export const inject = ['piAiProviders']
 
 /** The pi-ai profile one config generation declares. */
-function profileOf(config: AnthropicAccountConfig): PiAiProviderProfile {
+function profileOf(config: CodexAccountConfig): PiAiProviderProfile {
   const options = plainOptions(config)
   const models = subscriptionModels(options.models)
   return {
-    displayName: 'Anthropic Subscription',
+    displayName: 'ChatGPT Codex Subscription',
     baseURL: options.baseURL,
     ...models.length === 0 ? {} : { models },
     ...options.reasoning === undefined ? {} : { reasoning: options.reasoning },
@@ -53,7 +53,7 @@ function profileOf(config: AnthropicAccountConfig): PiAiProviderProfile {
 }
 
 /** Register the subscription route with the pi-ai adapter and keep it current. */
-export function apply(ctx: Context, config: AnthropicAccountConfig): void {
+export function apply(ctx: Context, config: CodexAccountConfig): void {
   // The configuration must describe served models even before it is stored:
   // an id the catalog does not describe registers a route that answers nothing.
   profileOf(config)
