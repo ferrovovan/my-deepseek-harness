@@ -133,7 +133,7 @@ DeepSeek 将省略的 `inputModalities` 视为纯文本，并拒绝空列表。�
 
 ### 订阅制提供商路由
 
-三个内置的提供商行服务于订阅计划而非 API 密钥余额：[`llm-glm-coding`](../../../packages/llm/llm-glm-coding/README.zh.md) 以 GLM/Z.AI Coding Plan 密钥接管 `zai` 路由，[`llm-anthropic-account`](../../../packages/llm/llm-anthropic-account/README.zh.md) 以 Claude Pro/Max 登录接管 `anthropic` 路由，[`llm-openai-codex-account`](../../../packages/llm/llm-openai-codex-account/README.zh.md) 以 ChatGPT Plus/Pro 登录接管 `openai-codex` 路由。每一行都固定其提供商自身的端点——地址不可配置——并提供已安装目录中的模型；`models` 为空即全部提供。将这些行加入 `$DSH_HOME/profiles/<profile>/cordis.patch.yml`：
+四个内置的提供商行服务于订阅计划而非 API 密钥余额：[`llm-glm-coding`](../../../packages/llm/llm-glm-coding/README.zh.md) 以 GLM/Z.AI Coding Plan 密钥接管 `zai` 路由，[`llm-anthropic-account`](../../../packages/llm/llm-anthropic-account/README.zh.md) 以 Claude Pro/Max 登录接管 `anthropic` 路由，[`llm-openai-codex-account`](../../../packages/llm/llm-openai-codex-account/README.zh.md) 以 ChatGPT Plus/Pro 登录接管 `openai-codex` 路由，[`llm-kimi-code-account`](../../../packages/llm/llm-kimi-code-account/README.zh.md) 以 Kimi Code 登录接管 `kimi-coding` 路由。每一行都固定其提供商自身的端点——地址不可配置——并提供已安装目录中的模型；`models` 为空即全部提供。将这些行加入 `$DSH_HOME/profiles/<profile>/cordis.patch.yml`：
 
 ```yaml
 - insert:
@@ -143,9 +143,11 @@ DeepSeek 将省略的 `inputModalities` 视为纯文本，并拒绝空列表。�
       name: '@deepseek-ai/dsh-llm-anthropic-account'
     - id: llm-openai-codex-account
       name: '@deepseek-ai/dsh-llm-openai-codex-account'
+    - id: llm-kimi-code-account
+      name: '@deepseek-ai/dsh-llm-kimi-code-account'
 ```
 
-Coding Plan 行从 `ZAI_CODING_PLAN_API_KEY` 中的计划密钥或模型页为 `zai` 提供商存储的密钥取得认证。两个账号行不添加密钥字段：它们用 harness 授权流程写入并已存储的登录认证，也就是登出时删除的同一记录；未登录的请求以提供商自身的登录要求失败。登录、存储与刷新见 [pi-ai 适配器参考](../../../packages/llm/llm-pi-ai/README.zh.md)。位于同一提供商基于密钥的路由之后的行会接管该路由，移除该行后密钥路由重新提供服务。
+Coding Plan 行从 `ZAI_CODING_PLAN_API_KEY` 中的计划密钥或模型页为 `zai` 提供商存储的密钥取得认证。三个账号行不添加密钥字段：它们用 harness 授权流程写入并已存储的登录认证，也就是登出时删除的同一记录；未登录的请求以提供商自身的登录要求失败。Kimi Code 登录采用设备码流程：harness 显示代码与需要输入该代码的地址。登录、存储与刷新见 [pi-ai 适配器参考](../../../packages/llm/llm-pi-ai/README.zh.md)。位于同一提供商基于密钥的路由之后的行会接管该路由，移除该行后密钥路由重新提供服务。
 
 ### 推理等级
 

@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/llm-kimi-code-account/README.md
+/:
+  en: 629870b62c26af63
+  zh: f7e5a6f46695cd2a
+/deepseek-ai-dsh-llm-kimi-code-account:
+  en: 8c1dbda0ae98d073
+  zh: ffddd40a60a434c3
+/deepseek-ai-dsh-llm-kimi-code-account/summary:
+  en: e879f846afcc0528
+  zh: a699e9ead4fd2b49
+/deepseek-ai-dsh-llm-kimi-code-account/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: dbf34bb5d795675e
+/deepseek-ai-dsh-llm-kimi-code-account/use-this-package:
+  en: 0d974a575bbef1ae
+  zh: d01d27d05b8a7fa9
+/deepseek-ai-dsh-llm-kimi-code-account/understand-the-implementation:
+  en: c32196657e33ab85
+  zh: a82c8ea254b2c979
+/deepseek-ai-dsh-llm-kimi-code-account/further-exploration:
+  en: 129a1678b3ef450b
+  zh: 3014bd7a145f51c5
+/deepseek-ai-dsh-llm-kimi-code-account/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-llm-kimi-code-account/model-experience/subscription-model-requests:
+  en: adb32633c3e3582f
+  zh: b7341ff60097cc74
+/deepseek-ai-dsh-llm-kimi-code-account/model-experience/subscription-model-requests/what-the-model-sees:
+  en: e734f529282318cb
+  zh: 913040789ea3a7a4
+/deepseek-ai-dsh-llm-kimi-code-account/model-experience/subscription-model-requests/token-effect:
+  en: ee0b0f5b37e7a64b
+  zh: d619c41247c14955
+/deepseek-ai-dsh-llm-kimi-code-account/model-experience/subscription-model-requests/kv-cache-effect:
+  en: 609d20eba68e7836
+  zh: cb1a7bca23afc0e3
+/deepseek-ai-dsh-llm-kimi-code-account/known-limitations-and-deferred-work:
+  en: 4def1b07ad2f72a0
+  zh: 6b3a707b2753d79a
+/deepseek-ai-dsh-llm-kimi-code-account/known-limitations-and-deferred-work/dev-note:
+  en: 8beb12c97eb2d973
+  zh: 09d3403a81c31563

@@ -335,6 +335,7 @@
     { "path": "./packages/llm/llm-glm-coding" },
     { "path": "./packages/llm/llm-anthropic-account" },
     { "path": "./packages/llm/llm-openai-codex-account" },
+    { "path": "./packages/llm/llm-kimi-code-account" },
     { "path": "./packages/llm/llm-pi-ai" },
     { "path": "./packages/experimental/llm-mock" },
     { "path": "./packages/shell/bash-local" },
