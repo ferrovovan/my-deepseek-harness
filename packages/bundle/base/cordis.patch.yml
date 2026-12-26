@@ -150,6 +150,20 @@
     - id: llm-pi-ai
       name: '@deepseek-ai/dsh-llm-pi-ai'
 
+    # Subscription plan routes: each row pins its provider's own subscription
+    # endpoint and takes that provider's catalog route from the adapter above,
+    # so a person connects a plan by storing its key or signing in on the
+    # Models page. A row disabled with `disabled: true` hands its provider's
+    # key-based route back.
+    - id: llm-glm-coding
+      name: '@deepseek-ai/dsh-llm-glm-coding'
+    - id: llm-anthropic-account
+      name: '@deepseek-ai/dsh-llm-anthropic-account'
+    - id: llm-openai-codex-account
+      name: '@deepseek-ai/dsh-llm-openai-codex-account'
+    - id: llm-kimi-code-account
+      name: '@deepseek-ai/dsh-llm-kimi-code-account'
+
     - id: session-persistence-jsonl
       name: '@deepseek-ai/dsh-session-persistence-jsonl'
       config:
