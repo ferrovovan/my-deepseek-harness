@@ -91,3 +91,45 @@ export interface ModelCatalog {
   readonly groups: readonly ModelProviderGroup[]
   readonly failures: readonly ModelCatalogFailure[]
 }
+
+declare module '@deepseek-ai/dsh-typert-protocol' {
+  interface RemoteErrorDetailsMap {
+    /**
+     * No flow matches the addressed key or method, or one is already running
+     * for the key. The details name the key, never its stored secret.
+     */
+    'authorization/unavailable': { readonly key: string }
+  }
+}
+
+/** One registered credential-obtaining flow addressed by its key parts. */
+export interface AuthorizationFlowView {
+  readonly scope: string
+  readonly id: string
+  readonly label: string
+  readonly methods: readonly { readonly id: string; readonly label: string }[]
+  readonly inFlight: boolean
+}
+
+/** One question as it travels; the withdraw `signal` never serializes. */
+export type AuthorizationPromptWire =
+  | { readonly kind: 'text'; readonly message: string; readonly placeholder?: string }
+  | { readonly kind: 'secret'; readonly message: string; readonly placeholder?: string }
+  | {
+    readonly kind: 'select'
+    readonly message: string
+    readonly options: readonly { readonly id: string; readonly label: string; readonly description?: string }[]
+  }
+
+/** One downlink frame of a sign-in attempt. */
+export type AuthorizationFrame =
+  | { readonly kind: 'notice'; readonly message: string; readonly url?: string; readonly code?: string }
+  | { readonly kind: 'prompt'; readonly promptId: string; readonly prompt: AuthorizationPromptWire }
+  | { readonly kind: 'prompt-withdrawn'; readonly promptId: string }
+  | { readonly kind: 'settled'; readonly status: 'authorized' | 'cancelled' }
+  | { readonly kind: 'failed'; readonly message: string }
+
+/** One uplink answer to an open prompt of a sign-in attempt. */
+export type AuthorizationAnswer =
+  | { readonly kind: 'answer'; readonly promptId: string; readonly value: string }
+  | { readonly kind: 'decline'; readonly promptId: string }

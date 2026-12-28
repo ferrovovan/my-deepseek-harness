@@ -129,6 +129,9 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'credentials/describe': 'owner-only', // owner credentials; secrets never reach a reader
   'credentials/set': 'owner-only', // owner credentials; secrets never reach a reader
   'credentials/unset': 'owner-only', // owner credentials; secrets never reach a reader
+  'authorization/list': 'owner-only', // owner sign-in flows; prompts carry secrets a reader never sees
+  'authorization/run': 'owner-only', // owner sign-in flows; prompts carry secrets a reader never sees
+  'authorization/cancel': 'owner-only', // owner sign-in flows; prompts carry secrets a reader never sees
   'settings/describe': 'owner-only', // owner settings
   'settings/mutate': 'owner-only', // owner settings
   'settings/openSettingsDocument': 'owner-only', // owner settings
