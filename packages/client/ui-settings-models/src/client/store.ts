@@ -13,7 +13,9 @@ import type {
 } from '@deepseek-ai/dsh-api-remotes/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import type { AuthorizationFlowView } from '@deepseek-ai/dsh-api-settings-controller/types'
 import type { SettingsDescribeFace } from '@deepseek-ai/dsh-client-ui-settings/client'
+import { listAuthorizationFlows } from './operations.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 
 /** Row id of the pi-ai adapter, whose `providers` dict holds the pi-ai routes that the page adds and edits. */
@@ -131,6 +133,11 @@ export interface ProviderRow {
   derivedCredential?: CredentialInfo
   /** Redacted checks for named or native references; absent when their read failed. */
   credentialChecks?: Readonly<Record<string, CredentialInfo>>
+  /**
+   * Sign-in flow the Host offers for this route (keyless subscription routes),
+   * joined from the authorization domain; absent when the route has none.
+   */
+  authFlow?: AuthorizationFlowView
 }
 
 /** Page snapshot. */
@@ -322,6 +329,13 @@ export class ModelsSettingsStore {
       else { credentialError = response.error.message; break }
     }
     if (generation !== this.generation) return
+    // Sign-in flows enrich pi-ai subscription rows; a load tolerates the
+    // authorization domain being absent or refusing, like credentials do.
+    const flows = await listAuthorizationFlows(this.ctx)
+    if (generation !== this.generation) return
+    const flowsByProvider = new Map(flows
+      .filter(flow => flow.scope === PI_AI_ADAPTER_NS)
+      .map(flow => [flow.id, flow] as const))
     this.store.update((s) => {
       s.status = 'ready'
       s.error = null
@@ -331,10 +345,12 @@ export class ModelsSettingsStore {
         if (row.entry.provider === 'deepseek-account') return row
         const named = row.apiKeyEnv === undefined ? undefined : credentials[row.apiKeyEnv]
         const derived = row.apiKeyEnv !== undefined ? undefined : credentials[deriveKeyRef(row.entry.provider)]
+        const authFlow = row.adapterNs === PI_AI_ADAPTER_NS ? flowsByProvider.get(row.entry.provider) : undefined
         return {
           ...row,
           ...named === undefined ? {} : { credential: named },
           ...derived === undefined ? {} : { derivedCredential: derived },
+          ...authFlow === undefined ? {} : { authFlow },
           ...credentialError === null ? { credentialChecks: Object.fromEntries(
             (row.apiKeyEnv === undefined ? row.entry.nativeAuth?.env ?? [] : [row.apiKeyEnv])
               .flatMap((ref) => {

@@ -71,7 +71,7 @@ export function refreshIfLoaded(controller: ModelsSettingsStore): void {
  */
 export const inject = [
   'slots', 'locale', 'remote', 'remote.credentials', 'remote.llm', 'remote.settings', 'remote.models',
-  'configForms', 'settingsSchema',
+  'remote.authorization', 'configForms', 'settingsSchema',
 ]
 
 /**

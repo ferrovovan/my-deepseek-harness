@@ -29,8 +29,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import type { CredentialInfo, LlmNativeAuth, SettingsNamespaceView, SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
+import type { AuthorizationFlowView } from '@deepseek-ai/dsh-api-settings-controller/types'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   DeepSeekModelsEditor, modelDrafts, validateDeepSeekModels,
 } from './DeepSeekModelsEditor.tsx'
@@ -49,6 +50,7 @@ import type { ModelsOperations } from './operations.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { en } from './locales.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
+import { ProviderSignInDialog } from './ProviderSignInDialog.tsx'
 import { ModelsGuideLink } from './ModelsGuideLink.tsx'
 import { RetryPolicyEditor, retryPolicyDefaults, retryPolicyFailure } from './RetryPolicyEditor.tsx'
 import styles from './ModelsSection.module.css'
@@ -105,6 +107,10 @@ export interface ProviderEditorProps {
   credential?: CredentialInfo
   /** Redacted checks for the profile's named reference or the provider's native variables. */
   credentialChecks?: Readonly<Record<string, CredentialInfo>>
+  /** Sign-in flow the Host offers for a keyless subscription route (see {@link ProviderRow}). */
+  authFlow?: AuthorizationFlowView
+  /** Called after a sign-in settled authorized, so the page refetches the credential state. */
+  onSignedIn?: () => void
   /** Section copy. */
   t: (key: keyof typeof en) => string
   /** Disable writes (read-only settings provider). */
@@ -453,6 +459,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   )
   // A provider with no native key authentication has no key for this field to store.
   const keylessNativeAuth = nativeAuth?.env.length === 0 && nativeAuth.oauth
+  const [signInOpen, setSignInOpen] = useState(false)
   const keyPlaceholder = keyHint === undefined || props.credentialRequired === true
     ? t('keyPlaceholder')
     : t('keyPlaceholderFallback').replace('{hint}', () => keyHint)
@@ -565,6 +572,24 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
             {shownKeyFailure !== undefined
               && <p className={styles[keyRequirementQuiet ? 'advancedHint' : 'error']}>{t(shownKeyFailure)}</p>}
           </div>}
+        {keylessNativeAuth && <div className={styles['field']}>
+          <span className={styles['fieldLabel']}>{t('signIn')}</span>
+          {props.authFlow === undefined
+            ? <p className={styles['advancedHint']}>{t('signInUnavailable')}</p>
+            : <Button variant="outline" disabled={disabled} onClick={() => { setSignInOpen(true) }}>
+              {props.authFlow.methods[0]?.label ?? t('signIn')}
+            </Button>}
+          {signInOpen && props.authFlow !== undefined && <ProviderSignInDialog
+            flow={props.authFlow}
+            displayName={props.displayName}
+            operations={props.operations}
+            t={t}
+            onClose={(signedIn) => {
+              setSignInOpen(false)
+              if (signedIn) props.onSignedIn?.()
+            }}
+          />}
+        </div>}
         {props.credentialOnly !== true
           && (
             <>

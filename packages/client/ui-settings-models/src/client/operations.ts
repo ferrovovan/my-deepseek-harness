@@ -10,6 +10,10 @@ import type {
   LlmDiscoveredModel, LlmModelDiscoveryRequest,
   SettingsNamespaceView, SettingsPathOpView,
 } from '@deepseek-ai/dsh-api-remotes/client'
+import type {
+  AuthorizationAnswer, AuthorizationFlowView, AuthorizationFrame,
+} from '@deepseek-ai/dsh-api-settings-controller/types'
+import type { RemoteStreamHandle } from '@deepseek-ai/dsh-typert-protocol'
 
 /** What one namespace write answered. */
 export type SettingsWriteOutcome =
@@ -65,6 +69,35 @@ export interface ModelsOperations {
    * @returns the candidates, or the refusal.
    */
   discoverModels(settingsNs: string, request: LlmModelDiscoveryRequest): Promise<ModelDiscoveryOutcome>
+  /**
+   * List the sign-in flows the Host currently offers, keyed by provider id.
+   * @returns the flows, or none when the deployment offers no sign-in domain.
+   */
+  listAuthorization(): Promise<readonly AuthorizationFlowView[]>
+  /**
+   * Open one provider sign-in attempt and stream its frames.
+   * @param scope - credential scope the flow was listed under.
+   * @param id - provider route id.
+   * @param method - sign-in method id, or undefined for the Host's first.
+   * @returns the frame stream and its answer uplink.
+   */
+  openSignIn(scope: string, id: string, method: string | undefined): RemoteStreamHandle<AuthorizationFrame, AuthorizationAnswer>
+}
+
+/**
+ * List the sign-in flows the Host offers, tolerating a deployment whose Host
+ * exposes no authorization namespace.
+ * @param ctx - client context that may provide `remote.authorization`.
+ * @returns the flows, or none when the namespace is absent or refuses.
+ */
+export async function listAuthorizationFlows(ctx: ClientContext): Promise<readonly AuthorizationFlowView[]> {
+  try {
+    const response = await ctx.remote.authorization.list()
+    return response.ok ? response.value : []
+  } catch {
+    // A deployment whose Host exposes no authorization namespace: the page shows no sign-in affordance.
+    return []
+  }
 }
 
 /**
@@ -95,5 +128,7 @@ export function createModelsOperations(ctx: ClientContext): ModelsOperations {
         ? { kind: 'found', models: response.value }
         : { kind: 'refused', message: response.error.message }
     },
+    listAuthorization: () => listAuthorizationFlows(ctx),
+    openSignIn: (scope, id, method) => ctx.remote.authorization.run(scope, id, method),
   }
 }
