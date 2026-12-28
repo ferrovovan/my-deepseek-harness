@@ -39,8 +39,13 @@ describe('dsh-base bundle', () => {
     expect(rows.filter(row => row.id === 'subagent-claude-code')).toHaveLength(0)
     expect(rows.find(row => row.id === 'web')?.config).toEqual({ fetchProvider: 'http' })
     expect(rows.find(row => row.id === 'web-deepseek-api')).toEqual({ id: 'web-deepseek-api', name: '@deepseek-ai/dsh-web-deepseek-api' })
-    for (const id of ['llm-glm-coding', 'llm-anthropic-account', 'llm-openai-codex-account', 'llm-kimi-code-account']) {
-      expect(rows.find(row => row.id === id)).toEqual({ id, name: `@deepseek-ai/dsh-${id}` })
+    // The Coding Plan row ships enabled; the three account rows ship disabled
+    // so an unsigned plan lists no models, and a profile turns each on.
+    expect(rows.find(row => row.id === 'llm-glm-coding')).toEqual({
+      id: 'llm-glm-coding', name: '@deepseek-ai/dsh-llm-glm-coding',
+    })
+    for (const id of ['llm-anthropic-account', 'llm-openai-codex-account', 'llm-kimi-code-account']) {
+      expect(rows.find(row => row.id === id)).toEqual({ id, name: `@deepseek-ai/dsh-${id}`, disabled: true })
     }
     expect(rows.find(row => row.id === 'web-fetch-http')).toBeDefined()
     expect(rows.find(row => row.id === 'web-search-deepseek')).toMatchObject({

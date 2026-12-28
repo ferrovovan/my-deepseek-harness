@@ -114,8 +114,9 @@ describe('headless credential policy', { retry: 0 }, () => {
           await writeFile(join(cwd, '.dsh', '.credentials.yaml'), credentials, { mode: 0o600 })
           await writeFile(join(cwd, 'auth.patch.json'), JSON.stringify([
             { id: 'agent-default-model', config: { provider: 'anthropic', model: 'headless-auth-model' } },
-            // The base bundle ships the Claude subscription row, which takes the
-            // `anthropic` route; this case serves a key-based route instead.
+            // The case serves a key-based route; the subscription row is
+            // pinned disabled so the outcome does not depend on how the base
+            // bundle mounts it.
             { id: 'llm-anthropic-account', disabled: true },
             { id: 'llm-pi-ai', config: { providers: { anthropic: {
               ...mode === 'named reference' ? { apiKeyEnv: 'ANTHROPIC_API_KEY' } : {},

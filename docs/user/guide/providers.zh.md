@@ -133,11 +133,11 @@ DeepSeek 将省略的 `inputModalities` 视为纯文本，并拒绝空列表。�
 
 ### 订阅制提供商路由
 
-四个提供商行服务于订阅计划而非 API 密钥余额，且基础 bundle 已将它们挂载到每个配置文件：[`llm-glm-coding`](../../../packages/llm/llm-glm-coding/README.zh.md) 以 GLM/Z.AI Coding Plan 密钥接管 `zai` 路由，[`llm-anthropic-account`](../../../packages/llm/llm-anthropic-account/README.zh.md) 以 Claude Pro/Max 登录接管 `anthropic` 路由，[`llm-openai-codex-account`](../../../packages/llm/llm-openai-codex-account/README.zh.md) 以 ChatGPT Plus/Pro 登录接管 `openai-codex` 路由，[`llm-kimi-code-account`](../../../packages/llm/llm-kimi-code-account/README.zh.md) 以 Kimi Code 登录接管 `kimi-coding` 路由。每一行都固定其提供商自身的端点——地址不可配置——并提供已安装目录中的模型；`models` 为空即全部提供。若要用 API 密钥使用其中某个提供商，请在 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中禁用该行，该提供商的密钥路由即交还给：
+四个提供商行服务于订阅计划而非 API 密钥余额：[`llm-glm-coding`](../../../packages/llm/llm-glm-coding/README.zh.md) 以 GLM/Z.AI Coding Plan 密钥接管 `zai` 路由，[`llm-anthropic-account`](../../../packages/llm/llm-anthropic-account/README.zh.md) 以 Claude Pro/Max 登录接管 `anthropic` 路由，[`llm-openai-codex-account`](../../../packages/llm/llm-openai-codex-account/README.zh.md) 以 ChatGPT Plus/Pro 登录接管 `openai-codex` 路由，[`llm-kimi-code-account`](../../../packages/llm/llm-kimi-code-account/README.zh.md) 以 Kimi Code 登录接管 `kimi-coding` 路由。每一行都固定其提供商自身的端点——地址不可配置——并提供已安装目录中的模型；`models` 为空即全部提供。基础 bundle 在每个配置文件中挂载 Coding Plan 行，而三个账号行以禁用状态出厂：未登录的计划只会用无人应答的模型填满模型选择器。您持有的计划用 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中的一行即可开启，而被禁用的行会隐藏其卡片并把该提供商的密钥路由交还，因此同一文件可在两个方向上移动提供商：
 
 ```yaml
-- id: llm-anthropic-account
-  disabled: true
+- id: llm-openai-codex-account
+  disabled: false
 ```
 
 Coding Plan 行从 `ZAI_CODING_PLAN_API_KEY` 中的计划密钥或模型页为 `zai` 提供商存储的密钥取得认证。三个账号行不添加密钥字段：它们在**设置 → 模型**中的卡片显示**登录**按钮，其对话框在宿主机侧打开提供商的登录流程，密钥不经过页面；成功后卡片显示该路由用于认证的已存储凭据，也就是登出时删除的同一记录。提供商提供多种登录方式时，执行第一种。未登录的请求以提供商自身的登录要求失败。Kimi Code 登录采用设备码流程：对话框显示代码与需要输入该代码的地址。登录、存储与刷新见 [pi-ai 适配器参考](../../../packages/llm/llm-pi-ai/README.zh.md)。位于同一提供商基于密钥的路由之后的行会接管该路由，移除该行后密钥路由重新提供服务。

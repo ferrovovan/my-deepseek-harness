@@ -154,15 +154,20 @@
     # endpoint and takes that provider's catalog route from the adapter above,
     # so a person connects a plan by storing its key or signing in on the
     # Models page. A row disabled with `disabled: true` hands its provider's
-    # key-based route back.
+    # key-based route back. The three account rows ship disabled in this fork:
+    # an unsigned plan would only list models that answer nothing, and a plan
+    # actually held turns on with `disabled: false` in the profile.
     - id: llm-glm-coding
       name: '@deepseek-ai/dsh-llm-glm-coding'
     - id: llm-anthropic-account
       name: '@deepseek-ai/dsh-llm-anthropic-account'
+      disabled: true
     - id: llm-openai-codex-account
       name: '@deepseek-ai/dsh-llm-openai-codex-account'
+      disabled: true
     - id: llm-kimi-code-account
       name: '@deepseek-ai/dsh-llm-kimi-code-account'
+      disabled: true
 
     - id: session-persistence-jsonl
       name: '@deepseek-ai/dsh-session-persistence-jsonl'
