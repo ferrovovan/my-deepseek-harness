@@ -67,6 +67,8 @@ function mount(namespace: SettingsNamespaceView, settingsPath: string[] = []) {
     removeCredential: vi.fn(() => Promise.resolve(undefined)),
     writeSettings,
     discoverModels: vi.fn<ModelsOperations['discoverModels']>(() => Promise.resolve({ kind: 'found', models: [] })),
+    listAuthorization: vi.fn(() => Promise.resolve([])),
+    openSignIn: vi.fn(),
   }
   const onClose = vi.fn()
   render(<ProviderEditor provider="route" displayName="Route" namespace={namespace} schema={settingsSchema}
@@ -299,7 +301,27 @@ describe('retry policy fields', () => {
     expect(screen.getByText(`${en.advancedHint} (llm-plain)`)).toBeTruthy()
     expect(screen.queryByRole('button', { name: en.customized })).toBeNull()
     expect(screen.queryByRole('group', { name: en.retryPolicy })).toBeNull()
+    // A schema that names no credential reference leaves the card hint-only.
+    expect(screen.queryByLabelText(en.keyInput)).toBeNull()
     expect(failure()).toBeNull()
+  })
+
+  it('stores a key on an uncurated card whose schema declares the credential reference', async () => {
+    const namespace: SettingsNamespaceView = {
+      ns: 'llm-plan',
+      schema: json(Schema.object({ baseURL: Schema.string(), apiKeyEnv: Schema.string() })),
+      value: {}, base: {}, user: {},
+      autoGenerate: true, applies: 'live', secrets: [], revision: 4,
+    }
+    const { writeSettings, onClose } = mount(namespace)
+    // The credential field rides above the hint, and the card commits like the curated ones.
+    const key = screen.getByLabelText<HTMLInputElement>(en.keyInput)
+    expect(screen.getByText(`${en.advancedHint} (llm-plan)`)).toBeTruthy()
+    fireEvent.change(key, { target: { value: 'sk-plan' } })
+    fireEvent.click(apply())
+    await waitFor(() => { expect(writeSettings).toHaveBeenCalled() })
+    expect(writeSettings.mock.calls[0]?.[1]).toEqual([{ op: 'set', path: ['apiKeyEnv'], value: 'ROUTE_API_KEY' }])
+    await waitFor(() => { expect(onClose).toHaveBeenCalledWith(true) })
   })
 
   it('drops an uncorrectable retry count when switching to always', async () => {

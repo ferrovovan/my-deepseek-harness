@@ -15,7 +15,10 @@
  * checks the card: a refused field is marked where it is, with its fold and
  * row unfolded and the keyboard moved to the first one, and nothing is
  * written; only a failure no field owns, such as a refused write, is reported
- * beside the actions.
+ * beside the actions. A namespace outside the curated families whose own
+ * schema declares the profile's credential reference offers this same key
+ * field above the hint, stored through the same credential write; without
+ * that declaration the card stays hint-only.
  * Reasoning effort is deliberately absent: it is a per-MODEL capability, and
  * the models under one provider disagree about it, so a provider-scoped
  * control can only be set to a value some of them reject. The composer's
@@ -253,6 +256,12 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const adapterNs = props.adapterNs ?? namespace.ns
   const layout = layoutOf(adapterNs)
   const keyRef = refFor(schema, namespace, settingsPath, props.provider)
+  // A namespace outside the curated families whose own schema declares the
+  // profile's credential reference stores a typed key through the same two
+  // writes the curated cards make; without that declaration the card has no
+  // field to write a key into and stays hint-only.
+  const ownsCredential = layout === 'unknown'
+    && schema.nodeAtPath(root, [...settingsPath, 'apiKeyEnv'])?.type === 'string'
   // The same schema read the create card makes, so the choices offered here
   // and there cannot drift apart: both come from the adapter's own `Config`.
   // Only the pi-ai layout has a per-route protocol for the read to find, and
@@ -298,7 +307,9 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     ?? (editsReasoning ? validateReasoningEfforts(value, reasoning.levelsOnly ? reasoning.levels : undefined) : undefined)
   // Inherited models are checked too where the protocol narrows their levels:
   // switching an inherited route's protocol must not write a route its own models break.
-  const modelFailure = validateModels(schema.getPath(draft, ['models'])
+  // The unknown layout renders no rows, so a failure there would refuse the
+  // only field the card shows without anywhere to show it.
+  const modelFailure = layout === 'unknown' ? undefined : validateModels(schema.getPath(draft, ['models'])
     ?? (reasoning.levelsOnly ? schema.getPath(fallback, ['models']) : undefined))
   const retryNode = useMemo(
     () => layout === 'unknown' ? undefined : schema.nodeAtPath(root, [...settingsPath, 'retryPolicy']),
@@ -350,15 +361,19 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     const profileDraft = clearsDerivedRef ? schema.deletePath(draft, ['apiKeyEnv']) : draft
     // A pi-ai profile names the conventional reference only when this page is
     // about to store a key. Otherwise the provider keeps its native auth path.
-    const next = layout === 'pi-ai' && stringAt(profileDraft, 'apiKeyEnv') === undefined
+    // An uncurated card whose schema declares the reference records it the
+    // same way, so the stored key reaches the adapter through the profile.
+    const next = (layout === 'pi-ai' || ownsCredential) && stringAt(profileDraft, 'apiKeyEnv') === undefined
       && stringAt(schema.getPath(namespace.base, settingsPath), 'apiKeyEnv') === undefined && keyValue.length > 0
       ? schema.setPath(profileDraft, ['apiKeyEnv'], keyRef)
       : profileDraft
-    if (props.credentialOnly !== true) {
+    if (props.credentialOnly !== true && layout !== 'unknown') {
       // The same checker refuses the save in the submit handler, so a card cannot reach this
       // with a bad row; it stays because the schema check below would refuse
       // the write with a message naming a path instead of the row, and because
-      // nothing but this function decides what is written.
+      // nothing but this function decides what is written. The unknown layout
+      // shows no model rows, and a schema outside the curated families may
+      // model them however it likes, so nothing here may judge them.
       const failure = validateModels(schema.getPath(next, ['models']))
       /* v8 ignore next 3 -- unreachable from the card: the same failure refuses the save before it reaches this */
       if (failure !== undefined) {
@@ -366,7 +381,12 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
       }
     }
     /* v8 ignore next -- apply is only reachable from the rendered card, which required a resolved node */
-    if (props.credentialOnly !== true && node !== undefined && settingsPath.length === 0) {
+    if (props.credentialOnly !== true && layout !== 'unknown' && node !== undefined && settingsPath.length === 0) {
+      // The draft carries only the fields this card sees; validating it as a
+      // whole section is sound for the curated families, whose cards see every
+      // field without a schema default. An unknown schema may require fields
+      // this card cannot show, and the host validates the applied ops against
+      // the stored section instead.
       const sectionError = schema.validate(node, next)
       if (sectionError !== undefined) return { message: sectionError }
     }
@@ -510,6 +530,41 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   }
 
   /**
+   * The write-only key field every offering card shows: the curated families
+   * above their catalog, an unknown namespace above its hint. The two writes
+   * it drives (`credentials/set` and the profile's path ops) are shared too.
+   */
+  const credentialField = (): ReactNode => (keylessNativeAuth ? null : <div className={styles['field']}>
+    <span className={styles['fieldLabel']}>
+      {t('keyInput')}
+      {authHelp}
+    </span>
+    <ApiKeyInput
+      t={t}
+      value={keyText}
+      {...keyRemoval === undefined && savedCredential ? {
+        saved: {
+          masked: detected[1].masked,
+          ...detected[1].writable
+            ? { clear: () => { setKeyDraft({ ref: detected[0] }); setFailure(undefined) } } : {},
+        },
+      } : {}}
+      placeholder={keyPlaceholder}
+      aria-label={t('keyInput')}
+      invalid={shownKeyFailure !== undefined && !keyRequirementQuiet}
+      aria-describedby={credentialHint === undefined ? undefined : `${props.provider}-credential-hint`}
+      required={props.credentialRequired === true || protocolNeedsKeyHere}
+      autoFocus={props.autoFocusCredential === true}
+      disabled={disabled || keyRemoval?.removed === true}
+      onChange={changeKey}
+    />
+    {credentialHint !== undefined && <p id={`${props.provider}-credential-hint`} className={styles[keyRemoval !== undefined || missingRefs ? 'notice' : detectedRef === undefined ? 'advancedHint' : 'savedNotice']}>{credentialHint}</p>}
+    {/* A key the protocol requires is a requirement still to meet, and a fault once a save was refused for it. */}
+    {shownKeyFailure !== undefined
+      && <p className={styles[keyRequirementQuiet ? 'advancedHint' : 'error']}>{t(shownKeyFailure)}</p>}
+  </div>)
+
+  /**
    * The curated fields of one known adapter family. The family arrives
    * narrowed so the per-family branches below are total: an unknown namespace
    * renders the hint instead and never reaches this body.
@@ -542,36 +597,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     }
     return (
       <>
-        {!keylessNativeAuth
-          && <div className={styles['field']}>
-            <span className={styles['fieldLabel']}>
-              {t('keyInput')}
-              {authHelp}
-            </span>
-            <ApiKeyInput
-              t={t}
-              value={keyText}
-              {...keyRemoval === undefined && savedCredential ? {
-                saved: {
-                  masked: detected[1].masked,
-                  ...detected[1].writable
-                    ? { clear: () => { setKeyDraft({ ref: detected[0] }); setFailure(undefined) } } : {},
-                },
-              } : {}}
-              placeholder={keyPlaceholder}
-              aria-label={t('keyInput')}
-              invalid={shownKeyFailure !== undefined && !keyRequirementQuiet}
-              aria-describedby={credentialHint === undefined ? undefined : `${props.provider}-credential-hint`}
-              required={props.credentialRequired === true || protocolNeedsKeyHere}
-              autoFocus={props.autoFocusCredential === true}
-              disabled={disabled || keyRemoval?.removed === true}
-              onChange={changeKey}
-            />
-            {credentialHint !== undefined && <p id={`${props.provider}-credential-hint`} className={styles[keyRemoval !== undefined || missingRefs ? 'notice' : detectedRef === undefined ? 'advancedHint' : 'savedNotice']}>{credentialHint}</p>}
-            {/* A key the protocol requires is a requirement still to meet, and a fault once a save was refused for it. */}
-            {shownKeyFailure !== undefined
-              && <p className={styles[keyRequirementQuiet ? 'advancedHint' : 'error']}>{t(shownKeyFailure)}</p>}
-          </div>}
+        {credentialField()}
         {keylessNativeAuth && <div className={styles['field']}>
           <span className={styles['fieldLabel']}>{t('signIn')}</span>
           {props.authFlow === undefined
@@ -728,13 +754,21 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
           </div>
         )}
       {layout === 'unknown'
-        ? <p className={styles['advancedHint']}>{`${t('advancedHint')} (${namespace.ns})`}</p>
+        ? <>
+          {ownsCredential ? credentialField() : null}
+          <p className={styles['advancedHint']}>{`${t('advancedHint')} (${namespace.ns})`}</p>
+        </>
         : curatedFields(layout)}
       <EditorFooter
         t={t}
         busy={busy}
         sticky={props.credentialOnly !== true}
-        submitDisabled={disabled || layout === 'unknown'
+        submitDisabled={disabled
+          // A hint-only unknown card commits nothing; one whose schema declares
+          // the credential reference applies like the curated cards: a typed
+          // key, a stored key to keep, or a staged removal is enough to commit.
+          || (layout === 'unknown' && !(ownsCredential
+            && (keyValue.length > 0 || props.credential?.configured === true || keyRemoval?.removed === true)))
           || (props.credentialRequired === true && keyValue.length === 0)}
         submitLabelKey={props.submitLabelKey ?? 'apply'}
         submitBusyLabelKey={props.submitBusyLabelKey ?? 'applying'}
