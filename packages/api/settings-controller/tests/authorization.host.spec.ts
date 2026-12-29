@@ -116,7 +116,7 @@ describe('the authorization Remote namespace a configuration page calls', () => 
   })
 
   it('streams the notice, the prompt, the answer round trip, and the authorized settlement', async () => {
-    const { ctx, controller, dispose } = await harness()
+    const { ctx, dispose } = await harness()
     const attempt = run(ctx, 'llm-pi-ai', 'openai-codex')
     const notice = (await attempt.next()).value
     expect(notice).toEqual({ kind: 'notice', message: 'Open the sign-in page', url: 'https://example.test/auth' })
@@ -135,7 +135,7 @@ describe('the authorization Remote namespace a configuration page calls', () => 
   })
 
   it('settles as cancelled when the human declines the prompt', async () => {
-    const { ctx, controller, dispose } = await harness()
+    const { ctx, dispose } = await harness()
     const attempt = run(ctx, 'llm-pi-ai', 'openai-codex')
     await attempt.next()
     const prompt = (await attempt.next()).value
@@ -147,7 +147,7 @@ describe('the authorization Remote namespace a configuration page calls', () => 
   })
 
   it('withdraws the attempt when its stream signal aborts and frees the key', async () => {
-    const { ctx, controller, dispose } = await harness({
+    const { ctx, dispose } = await harness({
       async run(session) { await session.prompt({ kind: 'text', message: 'Wait' }) },
     })
     const abort = new AbortController()
@@ -161,7 +161,7 @@ describe('the authorization Remote namespace a configuration page calls', () => 
   })
 
   it('refuses a second attempt while one runs, an unknown flow, an unknown method, and a malformed key', async () => {
-    const { ctx, controller, dispose } = await harness({
+    const { ctx, dispose } = await harness({
       async run(session) { await session.prompt({ kind: 'text', message: 'Wait' }) },
     })
     const first = run(ctx, 'llm-pi-ai', 'openai-codex')
@@ -174,7 +174,7 @@ describe('the authorization Remote namespace a configuration page calls', () => 
   })
 
   it('reports a failed attempt when the flow itself throws', async () => {
-    const { ctx, controller, dispose } = await harness({
+    const { ctx, dispose } = await harness({
       async run() { throw new Error('provider unreachable') },
     })
     const frames = await settle(run(ctx, 'llm-pi-ai', 'openai-codex'))

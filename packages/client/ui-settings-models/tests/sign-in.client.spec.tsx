@@ -63,7 +63,14 @@ function pushable(): {
 }
 
 function mount(stream: ReturnType<typeof pushable>, onClose = vi.fn()) {
-  const operations = { openSignIn: vi.fn(() => stream.handle) } as ModelsOperations
+  const operations: ModelsOperations = {
+    openSignIn: vi.fn(() => stream.handle),
+    listAuthorization: vi.fn(() => Promise.resolve([])),
+    storeCredential: vi.fn(),
+    removeCredential: vi.fn(),
+    writeSettings: vi.fn(),
+    discoverModels: vi.fn(),
+  }
   render(<ProviderSignInDialog flow={flow} displayName="Kimi For Coding" operations={operations} t={t} onClose={onClose} />)
   return { operations, onClose }
 }

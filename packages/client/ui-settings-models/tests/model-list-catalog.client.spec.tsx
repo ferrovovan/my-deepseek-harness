@@ -14,6 +14,8 @@ function operations(discoverModels: ModelsOperations['discoverModels']): ModelsO
     storeCredential: vi.fn(),
     removeCredential: vi.fn(),
     writeSettings: vi.fn(),
+    listAuthorization: vi.fn(() => Promise.resolve([])),
+    openSignIn: vi.fn(),
   }
 }
 
